@@ -2,5 +2,10 @@
   "name": "@fitnes/api",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.4.3",
+    "@prisma/client": "^7.10.1",
+    "prisma": "^7.10.1"
+  }
 }

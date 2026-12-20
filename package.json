@@ -9,11 +9,15 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "effect": "3.22.6"
+  },
   "scripts": {
     "lint": "eslint .",
     "format:check": "prettier --check \"apps/**/*.ts\" \"packages/**/*.ts\" \"scripts/**/*.ts\" \"eslint.config.mjs\" \".github/workflows/ci.yml\" \"docker-compose.yml\" \"README.md\" \"PROJECT_BRIEF.md\" \"CHANGELOG.md\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test apps/api/src/health.test.ts apps/web/src/shell.test.ts packages/shared/src/env.test.ts packages/shared/src/secrets.test.ts packages/shared/src/ux-docs.test.ts",
+    "test": "node --experimental-strip-types scripts/run-tests.ts",
+    "db:generate": "prisma generate --schema apps/api/prisma/schema.prisma",
     "secrets": "node --experimental-strip-types scripts/scan-secrets.ts --all",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run secrets",
     "prepare": "husky"
@@ -27,5 +31,9 @@
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
   }
 }

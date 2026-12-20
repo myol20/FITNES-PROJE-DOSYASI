@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COACH
+  MEMBER
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  displayName  String?
+  role         Role      @default(MEMBER)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  coachedMembers CoachAssignment[] @relation("CoachAssignments")
+  coaches        CoachAssignment[] @relation("MemberAssignments")
+  plans          WorkoutPlan[]     @relation("MemberPlans")
+  authoredPlans  WorkoutPlan[]     @relation("CoachPlans")
+  sessions       WorkoutSession[]
+  measurements   Measurement[]
+  refreshTokens  RefreshToken[]
+  auditEvents    AuditLog[]        @relation("AuditActor")
+
+  @@index([role, deletedAt])
+}
+
+model CoachAssignment {
+  id        String   @id @default(uuid())
+  coachId   String
+  memberId  String
+  createdAt DateTime @default(now())
+  coach     User     @relation("CoachAssignments", fields: [coachId], references: [id])
+  member    User     @relation("MemberAssignments", fields: [memberId], references: [id])
+
+  @@unique([coachId, memberId])
+  @@index([memberId])
+}
+
+model WorkoutPlan {
+  id        String    @id @default(uuid())
+  memberId  String
+  coachId   String
+  title     String
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  member    User      @relation("MemberPlans", fields: [memberId], references: [id])
+  coach     User      @relation("CoachPlans", fields: [coachId], references: [id])
+  items     WorkoutPlanItem[]
+  sessions  WorkoutSession[]
+
+  @@index([memberId, deletedAt])
+  @@index([coachId])
+}
+
+model WorkoutPlanItem {
+  id           String      @id @default(uuid())
+  planId       String
+  dayOfWeek    Int
+  exerciseName String
+  targetSets   Int
+  targetReps   Int
+  sortOrder    Int
+  plan         WorkoutPlan @relation(fields: [planId], references: [id])
+
+  @@index([planId, sortOrder])
+}
+
+model WorkoutSession {
+  id         String    @id @default(uuid())
+  memberId   String
+  planId     String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  member     User      @relation(fields: [memberId], references: [id])
+  plan       WorkoutPlan? @relation(fields: [planId], references: [id])
+  sets       SessionSet[]
+
+  @@index([memberId, startedAt])
+}
+
+model SessionSet {
+  id           String         @id @default(uuid())
+  sessionId    String
+  exerciseName String
+  setIndex     Int
+  weightKg     Decimal        @db.Decimal(6, 2)
+  reps         Int
+  session      WorkoutSession @relation(fields: [sessionId], references: [id])
+
+  @@unique([sessionId, exerciseName, setIndex])
+}
+
+model Measurement {
+  id         String   @id @default(uuid())
+  memberId   String
+  recordedAt DateTime @default(now())
+  weightKg   Decimal  @db.Decimal(5, 2)
+  waistCm    Decimal? @db.Decimal(5, 1)
+  member     User     @relation(fields: [memberId], references: [id])
+
+  @@index([memberId, recordedAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String
+  action    String
+  entity    String
+  entityId  String
+  createdAt DateTime @default(now())
+  actor     User     @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
