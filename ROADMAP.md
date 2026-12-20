@@ -3,9 +3,9 @@ Durum: ⬜ başlamadı · 🟡 sürüyor · ✅ bitti · ⏭️ atlandı. Detay:
 
 | Faz | Başlık | Odak | Durum |
 |---|---|---|---|
-| 00 | Kurulum ve planlama | Altyapı, CI, gizli dosya | ⬜ |
-| 01 | Gereksinim ve UX | Roller, akışlar, tasarım sistemi | ⬜ |
-| 02 | Mimari ve veri modeli | Modüller, şema, migration | ⬜ |
+| 00 | Kurulum ve planlama | Altyapı, CI, gizli dosya | ✅ |
+| 01 | Gereksinim ve UX | Roller, akışlar, tasarım sistemi | ✅ |
+| 02 | Mimari ve veri modeli | Modüller, şema, migration | 🟡 |
 | 03 | Kimlik ve yetkilendirme | Auth, RBAC, IDOR | ⬜ |
 | 04 | Yönetim paneli ve temel CRUD | Admin, arama, audit | ⬜ |
 | 05 | Çekirdek özellik A | Ana alan akışı | ⬜ |
