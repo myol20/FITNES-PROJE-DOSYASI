@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>İşlem kaydı · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main class="wide">
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Kayıt yenilenemedi.</div>
+      <h1>İşlem kaydı</h1>
+      <nav class="nav-links" aria-label="Yönetim">
+        <a href="/yonetim">Kullanıcılar</a>
+        <a href="/yonetim/audit">İşlem kaydı</a>
+        <a href="/yonetim/ayarlar">Ayarlar</a>
+        <a href="/profil">Profil</a>
+      </nav>
+      <div id="list-loading" class="skeleton" hidden></div>
+      <p id="list-empty" class="muted" hidden>Henüz işlem kaydı yok.</p>
+      <p id="list-error" class="error" hidden></p>
+      <button id="list-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <table class="user-table" id="audit-table" hidden>
+        <thead>
+          <tr>
+            <th>Zaman</th>
+            <th>İşlem</th>
+            <th>Kayıt</th>
+            <th>Aktör</th>
+          </tr>
+        </thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+      <button id="load-more" class="ghost" type="button" hidden>Daha fazla</button>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/admin.js"></script>
+  </body>
+</html>

@@ -11,8 +11,13 @@ Mobil öncelikli. Kritik akış en fazla 3 adım. Sağlık verisi varsayılan ol
 | Antrenman planı    | kendi planını oku    | atanan üyeye yaz/oku       | tümü    |
 | Seans kaydı        | kendi kaydı yaz/oku  | atanan üyenin kaydını oku  | tümü    |
 | Vücut ölçümü       | kendi ölçümü yaz/oku | atanan üyenin ölçümünü oku | tümü    |
+| Beslenme kaydı     | kendi kaydı yaz/oku  | atanan üyenin kaydını oku  | tümü    |
+| Sosyal paylaşım    | kendi gönderisi; rıza ile paylaşır | atanan üyenin coach paylaşımını okur | moderasyon |
+| AI koç             | kendi bağlamıyla sorar | atanan üye bağlamıyla sorar | üye seçerek sorar |
 | Kullanıcı yönetimi | yok                  | yok                        | yaz     |
 | Audit log          | yok                  | yok                        | oku     |
+| Geri bildirim      | kendi kaydı yaz/oku  | kendi kaydı yaz/oku        | tümünü önceliklendir |
+| Bakım paneli       | yok                  | yok                        | oku/yaz |
 
 Kural: her istekte kimlik → rol → kaynak sahipliği. Gizli URL yetki sayılmaz.
 
@@ -47,11 +52,17 @@ Kural: her istekte kimlik → rol → kaynak sahipliği. Gizli URL yetki sayılm
 /plan             haftalık plan
 /seans/:id        aktif seans
 /olcumler         ölçüm listesi + ekle
+/beslenme         günlük kayıt, hedef, hızlı ekle
+/analiz           eğilim, gerekçeli öneri, kısıt
+/koc              AI koç, kota, akış yanıt
+/akis             paylaşım akışı, gizlilik, rozet
+/bildirimler      beğeni, yorum, rozet, moderasyon
 /profil           hesap, tema, çıkış
 /antrenor         atanan üyeler (antrenör)
 /antrenor/uye/:id üye planı
 /yonetim          kullanıcılar (admin)
 /yonetim/audit    işlem kaydı
+/yonetim/moderasyon rapor kuyruğu
 ```
 
 Alt gezinme (üye): Bugün · Plan · Ölçüm · Profil. Ana eylem alt çubuğun üstünde, başparmak alanında.
@@ -116,6 +127,9 @@ Açık/koyu: `prefers-color-scheme` + profil seçimi. Kontrast metin/zemin ≥ 4
 | Parola özeti                 | kimlik                    | Argon2id; düz metin yok |
 | Ad                           | antrenörün üyeyi tanıması | isteğe bağlı            |
 | Plan, seans, ölçüm           | ürünün amacı              | üye silince silinir     |
+| Beslenme kaydı ve hedefler   | günlük takip              | hesap kapanınca silinir |
+| Sosyal paylaşım ve görsel    | isteğe bağlı motivasyon   | hesap kapanınca silinir |
+| Koç soru ve yanıtı           | antrenman yardımı         | son 20 tur; hesap kapanınca silinir |
 | Doğum tarihi, telefon, konum | toplanmaz                 | —                       |
 
 Varsayılan: ölçümler yalnızca üye + atanan antrenör + admin. Paylaşım kapalı. Logda e-posta, ölçüm, token yok.

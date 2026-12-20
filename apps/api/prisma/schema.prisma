@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -13,15 +12,23 @@ enum Role {
   MEMBER
 }
 
+enum AuthTokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
 model User {
-  id           String    @id @default(uuid())
-  email        String    @unique
-  passwordHash String
-  displayName  String?
-  role         Role      @default(MEMBER)
-  deletedAt    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id               String    @id @default(uuid())
+  email            String    @unique
+  passwordHash     String
+  displayName      String?
+  role             Role      @default(MEMBER)
+  emailVerifiedAt  DateTime?
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   coachedMembers CoachAssignment[] @relation("CoachAssignments")
   coaches        CoachAssignment[] @relation("MemberAssignments")
@@ -29,10 +36,32 @@ model User {
   authoredPlans  WorkoutPlan[]     @relation("CoachPlans")
   sessions       WorkoutSession[]
   measurements   Measurement[]
+  insightPreference InsightPreference?
+  insightFeedback   InsightFeedback[]
+  nutritionPreference NutritionPreference?
+  nutritionEntries    NutritionEntry[]
+  socialPreference SocialPreference?
+  posts            Post[]
+  postMedia        PostMedia[]
+  postLikes        PostLike[]
+  postComments     PostComment[]
+  blocksMade       UserBlock[]       @relation("BlocksMade")
+  blocksReceived   UserBlock[]       @relation("BlocksReceived")
+  contentReports   ContentReport[]
+  badgeAwards      BadgeAward[]
+  notifications    Notification[]
   refreshTokens  RefreshToken[]
+  authTokens     AuthToken[]
   auditEvents    AuditLog[]        @relation("AuditActor")
+  aiMessages     AiMessage[]       @relation("AiAsker")
+  aiSubjectMessages AiMessage[]    @relation("AiSubject")
+  aiUsage        AiUsage[]         @relation("AiUsageAsker")
+  aiSubjectUsage AiUsage[]         @relation("AiUsageSubject")
+  feedback       UserFeedback[]
 
   @@index([role, deletedAt])
+  @@index([createdAt, id])
+  @@index([displayName])
 }
 
 model CoachAssignment {
@@ -64,17 +93,34 @@ model WorkoutPlan {
   @@index([coachId])
 }
 
+model Exercise {
+  id          String    @id @default(uuid())
+  name        String
+  muscleGroup String
+  equipment   String
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  planItems   WorkoutPlanItem[]
+  sets        SessionSet[]
+
+  @@index([deletedAt, name])
+}
+
 model WorkoutPlanItem {
   id           String      @id @default(uuid())
   planId       String
+  exerciseId   String?
   dayOfWeek    Int
   exerciseName String
   targetSets   Int
   targetReps   Int
   sortOrder    Int
   plan         WorkoutPlan @relation(fields: [planId], references: [id])
+  exercise     Exercise?   @relation(fields: [exerciseId], references: [id])
 
   @@index([planId, sortOrder])
+  @@index([exerciseId])
 }
 
 model WorkoutSession {
@@ -88,40 +134,250 @@ model WorkoutSession {
   sets       SessionSet[]
 
   @@index([memberId, startedAt])
+  @@index([memberId, startedAt, id])
 }
 
 model SessionSet {
   id           String         @id @default(uuid())
   sessionId    String
+  exerciseId   String?
   exerciseName String
   setIndex     Int
-  weightKg     Decimal        @db.Decimal(6, 2)
+  weightKg     String
   reps         Int
   session      WorkoutSession @relation(fields: [sessionId], references: [id])
+  exercise     Exercise?      @relation(fields: [exerciseId], references: [id])
 
   @@unique([sessionId, exerciseName, setIndex])
+  @@index([exerciseId])
 }
 
 model Measurement {
   id         String   @id @default(uuid())
   memberId   String
   recordedAt DateTime @default(now())
-  weightKg   Decimal  @db.Decimal(5, 2)
-  waistCm    Decimal? @db.Decimal(5, 1)
+  weightKg   String
+  waistCm    String?
   member     User     @relation(fields: [memberId], references: [id])
 
   @@index([memberId, recordedAt])
+  @@index([memberId, recordedAt, id])
+}
+
+model InsightPreference {
+  memberId            String   @id
+  hideBodyInsights    Boolean  @default(false)
+  maxSessionsPerWeek  Int?
+  excludedEquipment   String   @default("")
+  updatedAt           DateTime @updatedAt
+  member              User     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+}
+
+model InsightFeedback {
+  id         String   @id @default(uuid())
+  memberId   String
+  insightKey String
+  decision   String
+  createdAt  DateTime @default(now())
+  member     User     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, insightKey])
+  @@index([memberId])
+}
+
+model NutritionPreference {
+  memberId         String   @id
+  calorieGoalKcal  Int?
+  proteinGoalG     Int?
+  carbGoalG        Int?
+  fatGoalG         Int?
+  energyUnit       String   @default("kcal")
+  massUnit         String   @default("g")
+  timeZone         String   @default("Europe/Istanbul")
+  reminderEnabled  Boolean  @default(true)
+  reminderHour     Int      @default(20)
+  updatedAt        DateTime @updatedAt
+  member           User     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+}
+
+model NutritionEntry {
+  id         String   @id @default(uuid())
+  memberId   String
+  loggedAt   DateTime @default(now())
+  localDate  DateTime @db.Date
+  name       String
+  amount     Decimal  @db.Decimal(8, 2)
+  amountUnit String
+  energyKcal String
+  proteinG   String?
+  carbG      String?
+  fatG       String?
+  source     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  member     User     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, localDate])
+  @@index([memberId, loggedAt, id])
+}
+
+model SocialPreference {
+  userId       String   @id
+  shareConsent Boolean  @default(false)
+  unreadCount  Int      @default(0)
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PostMedia {
+  id         String   @id @default(uuid())
+  ownerId    String
+  postId     String?
+  storageKey String   @unique
+  mimeType   String
+  byteSize   Int
+  createdAt  DateTime @default(now())
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@index([postId])
+}
+
+model Post {
+  id             String    @id @default(uuid())
+  authorId       String
+  kind           String
+  body           String
+  visibility     String    @default("private")
+  status         String    @default("visible")
+  sessionId      String?
+  badgeKey       String?
+  mediaId        String?
+  likeCount      Int       @default(0)
+  commentCount   Int       @default(0)
+  idempotencyKey String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  author         User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes          PostLike[]
+  comments       PostComment[]
+
+  @@unique([authorId, idempotencyKey])
+  @@index([createdAt, id])
+  @@index([authorId, createdAt, id])
+  @@index([visibility, status, createdAt])
+}
+
+model PostLike {
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model PostComment {
+  id             String    @id @default(uuid())
+  postId         String
+  authorId       String
+  body           String
+  status         String    @default("visible")
+  idempotencyKey String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  post           Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author         User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([authorId, idempotencyKey])
+  @@index([postId, createdAt, id])
+}
+
+model UserBlock {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User     @relation("BlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model ContentReport {
+  id         String    @id @default(uuid())
+  reporterId String
+  targetType String
+  targetId   String
+  reason     String
+  details    String?
+  status     String    @default("pending")
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  resolverId String?
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt, id])
+}
+
+model BadgeAward {
+  id        String   @id @default(uuid())
+  userId    String
+  badgeKey  String
+  awardedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeKey])
+  @@index([userId])
+}
+
+model Notification {
+  id         String    @id @default(uuid())
+  userId     String
+  type       String
+  actorId    String?
+  entityType String
+  entityId   String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt, id])
+  @@index([userId, readAt])
 }
 
 model RefreshToken {
-  id        String    @id @default(uuid())
-  userId    String
-  tokenHash String    @unique
-  expiresAt DateTime
-  revokedAt DateTime?
-  user      User      @relation(fields: [userId], references: [id])
+  id           String    @id @default(uuid())
+  userId       String
+  tokenHash    String    @unique
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime  @default(now())
+  deviceLabel  String?
+  replacedById String?
+  user         User      @relation(fields: [userId], references: [id])
 
   @@index([userId, expiresAt])
+  @@index([userId, revokedAt])
+}
+
+model AuthToken {
+  id        String           @id @default(uuid())
+  userId    String
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id])
+
+  @@index([userId, purpose])
 }
 
 model AuditLog {
@@ -135,4 +391,104 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entity, entityId])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AiMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  memberId  String
+  role      String
+  content   String
+  topic     String?
+  fallback  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation("AiAsker", fields: [userId], references: [id], onDelete: Cascade)
+  member    User     @relation("AiSubject", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([userId, memberId, createdAt, id])
+}
+
+model SchemaMigration {
+  id        String   @id
+  appliedAt DateTime @default(now())
+}
+
+model AiUsage {
+  id               String   @id @default(uuid())
+  userId           String
+  memberId         String
+  provider         String
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  latencyMs        Int      @default(0)
+  status           String
+  createdAt        DateTime @default(now())
+  user             User     @relation("AiUsageAsker", fields: [userId], references: [id], onDelete: Cascade)
+  member           User     @relation("AiUsageSubject", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model OpsIncident {
+  id         String    @id @default(uuid())
+  severity   String
+  status     String    @default("open")
+  source     String
+  title      String
+  detail     String?
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  resolverId String?
+
+  @@index([status, createdAt, id])
+}
+
+model UserFeedback {
+  id        String   @id @default(uuid())
+  userId    String
+  category  String
+  priority  String
+  status    String   @default("new")
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, priority, createdAt])
+  @@index([userId, createdAt, id])
+}
+
+model BackupCheck {
+  id         String   @id @default(uuid())
+  result     String
+  durationMs Int
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt, id])
+}
+
+model PerfSnapshot {
+  id        String   @id @default(uuid())
+  version   String
+  metric    String
+  p95Ms     Int
+  budgetMs  Int
+  createdAt DateTime @default(now())
+
+  @@index([version, metric, createdAt])
+}
+
+model RetentionRun {
+  id          String   @id @default(uuid())
+  deletedRows Int
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
 }

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giriş · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <p class="muted">Fitnes</p>
+      <h1>Giriş</h1>
+      <form id="login-form" class="card" novalidate>
+        <label for="email">E-posta</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="password">Parola</label>
+        <div class="row">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            id="toggle-password"
+            class="ghost"
+            type="button"
+            aria-pressed="false"
+            aria-controls="password"
+          >
+            Göster
+          </button>
+        </div>
+        <p id="form-error" class="error" hidden></p>
+        <button class="primary" type="submit">Giriş yap</button>
+      </form>
+      <p class="muted"><a href="/kayit">Hesap oluştur</a> · <a href="/sifre-unuttum">Parolamı unuttum</a></p>
+    </main>
+    <script src="/auth.js"></script>
+  </body>
+</html>

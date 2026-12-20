@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beslenme · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Kayıtlar yenilenemedi.</div>
+      <p class="muted">Fitnes</p>
+      <h1>Beslenme</h1>
+      <nav class="nav-links" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/plan">Plan</a>
+        <a href="/beslenme">Beslenme</a>
+        <a href="/olcumler">Ölçüm</a>
+        <a href="/profil">Profil</a>
+      </nav>
+
+      <section id="member-box" class="card" hidden>
+        <label for="member-id">Üye</label>
+        <select id="member-id"></select>
+      </section>
+
+      <p id="reminder-banner" class="banner" hidden>
+        Bugün henüz kayıt yok. Bir öğün veya su ekleyerek günü kapat.
+      </p>
+      <p id="estimate-banner" class="banner" hidden></p>
+      <p id="incomplete-banner" class="banner" hidden></p>
+
+      <section class="card" aria-labelledby="day-title">
+        <h2 id="day-title">Günlük toplam</h2>
+        <label for="day-date">Tarih</label>
+        <input id="day-date" type="date" />
+        <div id="day-loading" class="skeleton" hidden></div>
+        <p id="day-error" class="error" hidden></p>
+        <button id="day-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+        <p id="day-total" class="latest-value">—</p>
+        <p id="day-meta" class="muted">Henüz kayıt yok.</p>
+        <div id="goal-progress" hidden>
+          <p id="goal-label" class="muted"></p>
+          <div class="progress" aria-hidden="true"><span id="goal-bar"></span></div>
+        </div>
+        <p id="macro-meta" class="muted"></p>
+      </section>
+
+      <section id="quick-box" class="card" aria-labelledby="quick-title">
+        <h2 id="quick-title">Hızlı ekle</h2>
+        <div class="quick-row">
+          <button id="quick-water" class="ghost" type="button">Su 250 ml</button>
+          <button id="quick-snack" class="ghost" type="button">Atıştırmalık</button>
+          <button id="quick-meal" class="ghost" type="button">Öğün</button>
+        </div>
+        <p class="muted">Atıştırmalık ve öğün tahmini değer kullanır.</p>
+      </section>
+
+      <section id="write-box" class="card" aria-labelledby="form-title">
+        <h2 id="form-title">Kayıt ekle</h2>
+        <form id="food-form" class="stack">
+          <input id="edit-id" type="hidden" />
+          <label for="food-name">Ad</label>
+          <input id="food-name" name="name" maxlength="80" required />
+          <label for="amount">Miktar</label>
+          <input id="amount" name="amount" type="number" inputmode="decimal" min="0.01" max="5000" step="0.01" required />
+          <label for="amountUnit">Birim</label>
+          <select id="amountUnit" name="amountUnit">
+            <option value="g">g</option>
+            <option value="ml">ml</option>
+            <option value="serving">porsiyon</option>
+            <option value="oz">oz</option>
+          </select>
+          <label for="energyKcal">Enerji (kcal)</label>
+          <input id="energyKcal" name="energyKcal" type="number" inputmode="decimal" min="0" max="5000" step="0.01" required />
+          <label for="proteinG">Protein (g, isteğe bağlı)</label>
+          <input id="proteinG" name="proteinG" type="number" inputmode="decimal" min="0" max="500" step="0.01" />
+          <label for="carbG">Karbonhidrat (g, isteğe bağlı)</label>
+          <input id="carbG" name="carbG" type="number" inputmode="decimal" min="0" max="500" step="0.01" />
+          <label for="fatG">Yağ (g, isteğe bağlı)</label>
+          <input id="fatG" name="fatG" type="number" inputmode="decimal" min="0" max="500" step="0.01" />
+          <label for="source">Veri kaynağı</label>
+          <select id="source" name="source">
+            <option value="manual">Elle girildi</option>
+            <option value="estimate">Tahmin</option>
+          </select>
+          <label for="loggedAt">Saat</label>
+          <input id="loggedAt" name="loggedAt" type="datetime-local" />
+          <p id="form-error" class="error" hidden></p>
+          <p id="form-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Kaydet</button>
+          <button id="cancel-edit" class="ghost" type="button" hidden>Vazgeç</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="list-title">
+        <h2 id="list-title">Günün kayıtları</h2>
+        <div id="list-loading" class="skeleton" hidden></div>
+        <p id="list-empty" class="muted" hidden>Bu günde kayıt yok. Hızlı ekle veya formu kullan.</p>
+        <p id="list-error" class="error" hidden></p>
+        <ul id="food-list" class="session-list" hidden></ul>
+      </section>
+
+      <section id="history-box" class="card" aria-labelledby="history-title">
+        <h2 id="history-title">Geçmiş</h2>
+        <form id="history-filters" class="toolbar">
+          <label for="from">Başlangıç</label>
+          <input id="from" name="from" type="date" />
+          <label for="to">Bitiş</label>
+          <input id="to" name="to" type="date" />
+          <button class="primary" type="submit">Filtrele</button>
+        </form>
+        <p id="history-empty" class="muted" hidden>Bu aralıkta kayıt yok.</p>
+        <p id="history-error" class="error" hidden></p>
+        <ul id="history-list" class="session-list" hidden></ul>
+        <button id="load-more" class="ghost" type="button" hidden>Daha fazla</button>
+      </section>
+
+      <section id="pref-box" class="card" hidden>
+        <h2>Hedefler ve tercihler</h2>
+        <form id="pref-form" class="stack">
+          <label for="calorieGoalKcal">Kalori hedefi (kcal, boş = yok)</label>
+          <input id="calorieGoalKcal" type="number" min="800" max="6000" step="1" />
+          <label for="proteinGoalG">Protein hedefi (g)</label>
+          <input id="proteinGoalG" type="number" min="1" max="400" step="1" />
+          <label for="carbGoalG">Karbonhidrat hedefi (g)</label>
+          <input id="carbGoalG" type="number" min="1" max="800" step="1" />
+          <label for="fatGoalG">Yağ hedefi (g)</label>
+          <input id="fatGoalG" type="number" min="1" max="300" step="1" />
+          <label for="energyUnit">Enerji birimi</label>
+          <select id="energyUnit">
+            <option value="kcal">kcal</option>
+            <option value="kj">kJ</option>
+          </select>
+          <label for="massUnit">Kütle birimi</label>
+          <select id="massUnit">
+            <option value="g">g</option>
+            <option value="oz">oz</option>
+          </select>
+          <label for="timeZone">Saat dilimi</label>
+          <select id="timeZone">
+            <option value="Europe/Istanbul">Europe/Istanbul</option>
+            <option value="UTC">UTC</option>
+            <option value="Europe/London">Europe/London</option>
+            <option value="Europe/Berlin">Europe/Berlin</option>
+            <option value="America/New_York">America/New_York</option>
+          </select>
+          <label>
+            <input id="reminderEnabled" type="checkbox" />
+            Günlük kayıt hatırlatması
+          </label>
+          <label for="reminderHour">Hatırlatma saati</label>
+          <input id="reminderHour" type="number" min="0" max="23" step="1" />
+          <p id="pref-error" class="error" hidden></p>
+          <p id="pref-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Hedefleri kaydet</button>
+        </form>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/beslenme">Beslenme</a>
+        <a href="/olcumler">Ölçüm</a>
+        <a href="/profil">Profil</a>
+      </nav>
+    </main>
+    <dialog id="delete-dialog">
+      <p>Bu kayıt silinsin mi?</p>
+      <form method="dialog" class="row">
+        <button class="ghost" value="cancel">Vazgeç</button>
+        <button class="danger" value="ok">Sil</button>
+      </form>
+    </dialog>
+    <script src="/auth.js"></script>
+    <script src="/nutrition.js"></script>
+  </body>
+</html>

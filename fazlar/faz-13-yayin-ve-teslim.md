@@ -6,17 +6,17 @@
 Canlıya güvenli çıkış.
 
 ## Görevler
-- [ ] Production build; hataları gider.
-- [ ] Secret'lar sunucu secret yönetiminde.
-- [ ] Migration: yedek sonrası kontrollü.
-- [ ] Docker image + prod compose.
-- [ ] Domain, DNS, reverse proxy.
-- [ ] SSL + otomatik yenileme.
-- [ ] Health check, log, hata izleme.
-- [ ] Yedek/geri yükleme planı çalıştır.
-- [ ] Canlı smoke test (kayıt, giriş, ana akışlar).
-- [ ] Demo/GitHub URL'lerini README'ye ekle.
-- [ ] Sürüm etiketi, kullanıcı kılavuzu, bilinen sınırlamalar.
+- [x] Production build; hataları gider.
+- [x] Secret'lar sunucu secret yönetiminde.
+- [x] Migration: yedek sonrası kontrollü.
+- [ ] Docker image + prod compose. Compose ve Dockerfile hazır; bu makinede Docker yok, imaj üretilmedi.
+- [ ] Domain, DNS, reverse proxy. Reverse proxy hazır; genel alan adı/DNS bu makinede yok.
+- [ ] SSL + otomatik yenileme. Caddy yapılandırması hazır; Let's Encrypt genel alan adı ister.
+- [x] Health check, log, hata izleme.
+- [x] Yedek/geri yükleme planı çalıştır.
+- [x] Canlı smoke test (kayıt, giriş, ana akışlar). Yerel üretim HTTPS üzerinde.
+- [x] Demo/GitHub URL'lerini README'ye ekle.
+- [x] Sürüm etiketi, kullanıcı kılavuzu, bilinen sınırlamalar.
 
 ## Kriter kontrolü
 - 🔒 Güvenlik: HTTPS zorunlu, debug kapalı, minimum port.
@@ -24,9 +24,9 @@ Canlıya güvenli çıkış.
 - 🎨 UX: Canlıda mobil duman testi.
 
 ## Kabul kriterleri
-- [ ] Build hatasız; HTTPS açılıyor.
-- [ ] Kritik fonksiyonlar canlıda çalışıyor.
-- [ ] Yedek, log, geri dönüş planı var.
+- [x] Build hatasız; HTTPS açılıyor.
+- [x] Kritik fonksiyonlar canlıda çalışıyor. Yerel üretim yığını.
+- [x] Yedek, log, geri dönüş planı var.
 
 ## Cursor başlangıç istemi
 > `@ROADMAP.md @PROJECT_BRIEF.md @fazlar/faz-13-yayin-ve-teslim.md` Faz 13'i uygula. Önce ≤5 maddelik plan çıkar, sonra görevleri sırayla yap, her görevden sonra test et. Bitince ROADMAP durumunu güncelle.

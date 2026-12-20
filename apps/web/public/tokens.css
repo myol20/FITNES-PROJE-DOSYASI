@@ -1,0 +1,382 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --text: #1a1c16;
+  --muted: #5c6156;
+  --accent: #1f6b4a;
+  --danger: #9b2c2c;
+  --focus: #1f6b4a;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius: 12px;
+  --tap: 44px;
+  --font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121410;
+    --surface: #1c1f1a;
+    --text: #f3f1ea;
+    --muted: #b7bbae;
+    --accent: #7dcea0;
+    --danger: #f0a0a0;
+    --focus: #7dcea0;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font: var(--font);
+  background: var(--bg);
+  color: var(--text);
+}
+
+main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) calc(var(--space-6) + var(--tap) + var(--space-4));
+}
+
+main.wide {
+  max-width: 880px;
+}
+
+h1 {
+  font-size: 22px;
+  line-height: 28px;
+  margin: 0 0 var(--space-4);
+}
+
+h2 {
+  font-size: 16px;
+  line-height: 24px;
+  margin: 0 0 var(--space-3);
+}
+
+.latest-value {
+  font-size: 28px;
+  line-height: 34px;
+  margin: 0;
+}
+
+#chart {
+  width: 100%;
+  height: auto;
+  color: var(--accent);
+  margin-top: var(--space-3);
+}
+
+.card + .card,
+.card + .toolbar,
+.toolbar + .card,
+.latest + .toolbar {
+  margin-top: var(--space-4);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+label {
+  display: block;
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+input {
+  width: 100%;
+  min-height: var(--tap);
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  margin-right: var(--space-2);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.row input {
+  flex: 1;
+}
+
+button,
+.button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  width: 100%;
+  margin-top: var(--space-5);
+  background: var(--accent);
+  color: #fff;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--accent);
+  padding: 0 var(--space-3);
+}
+
+.error {
+  color: var(--danger);
+  margin-top: var(--space-3);
+}
+
+.banner {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.session-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.session-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--bg);
+}
+
+.toolbar {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.user-table th,
+.user-table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--bg);
+  vertical-align: top;
+}
+
+.user-table th button {
+  background: transparent;
+  color: var(--text);
+  padding: 0;
+  min-height: var(--tap);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  min-height: 72px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.danger {
+  background: var(--danger);
+  color: #fff;
+  padding: 0 var(--space-3);
+}
+
+select {
+  width: 100%;
+  min-height: var(--tap);
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+dialog {
+  border: 0;
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  background: var(--surface);
+  color: var(--text);
+  max-width: 360px;
+}
+
+.quick-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.quick-row button {
+  width: 100%;
+  border: 1px solid var(--accent);
+}
+
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  gap: var(--space-2);
+  margin: var(--space-5) calc(var(--space-4) * -1) calc(var(--space-6) * -1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+}
+
+.bottom-nav a {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+  margin: var(--space-3) 0;
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+#insight-list .card + .card {
+  margin-top: var(--space-4);
+}
+
+fieldset {
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  padding: var(--space-3);
+}
+
+fieldset label {
+  margin: var(--space-2) 0;
+}
+
+textarea {
+  width: 100%;
+  min-height: 96px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  padding: var(--space-3);
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.privacy-pill {
+  display: inline-block;
+  margin: var(--space-2) 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.feed-card + .feed-card {
+  margin-top: var(--space-4);
+}
+
+.feed-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  margin: var(--space-3) 0;
+}
+
+.feed-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .user-table thead {
+    display: none;
+  }
+
+  .user-table,
+  .user-table tbody,
+  .user-table tr,
+  .user-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .user-table tr {
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+  }
+}

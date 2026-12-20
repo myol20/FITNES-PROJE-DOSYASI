@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geçmiş · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="history">
+    <main>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Geçmiş yenilenemedi.</div>
+      <h1>Geçmiş</h1>
+      <section id="member-box" class="card" hidden>
+        <label for="member-id">Üye</label>
+        <select id="member-id"></select>
+      </section>
+      <section class="card">
+        <h2>Özet</h2>
+        <p>Bitmiş seans: <strong id="session-count">0</strong></p>
+        <p id="record-empty" class="muted" hidden>Henüz rekor yok. İlk seansı bitirince burada görünür.</p>
+        <ul id="record-list" class="session-list"></ul>
+      </section>
+      <div id="history-loading" class="skeleton" hidden></div>
+      <p id="history-empty" class="muted" hidden>Henüz seans yok. Bugünden seansı başlat.</p>
+      <p id="history-error" class="error" hidden></p>
+      <button id="history-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <ul id="history-list" class="session-list" hidden></ul>
+      <button id="load-more" class="ghost" type="button" hidden>Daha fazla</button>
+      <nav class="bottom-nav" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/plan">Plan</a>
+        <a href="/olcumler">Ölçüm</a>
+        <a href="/profil">Profil</a>
+      </nav>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

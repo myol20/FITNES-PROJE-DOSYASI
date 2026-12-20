@@ -2,6 +2,14 @@
 
 Üye ve antrenör için mobil öncelikli antrenman, seans ve ölçüm takibi.
 
+Sürüm: `0.14.0`
+
+- Kaynak: https://github.com/myol20/FITNES-PROJE-DOSYASI
+- Demo: genel demo sunucusu yok; canlı URL alan adı bağlanınca bu satıra yazılır.
+- Kılavuz: `docs/KULLANICI_KILAVUZU.md`
+- Sınırlamalar: `docs/SINIRLAMALAR.md`
+- Yayın: `docs/DEPLOY.md`
+
 ## Çalıştırma
 
 Tek komut:
@@ -10,11 +18,16 @@ Tek komut:
 npm install && npm run check
 ```
 
+Geliştirme sunucusu: `npm run dev` → `http://localhost:3000/giris`. Doğrulama postası `.mail-outbox/` altına yazılır.
+
+Üretim derlemesi: `npm run build`. Üretim süreci: `npm start` (`NODE_ENV=production`, HTTPS köken, Postgres, sırlar).
+
 `check`: lint, biçim, tip denetimi, test, gizli desen taraması.
 
 - Node hedefi 22 LTS (`.nvmrc`, CI). Bu makinede Node 26 çalışır; `engines` `>=22`.
 - Paket yöneticisi: npm workspaces.
-- Docker bu makinede yok. Kurulunca veritabanı: `.env` içine `POSTGRES_PASSWORD` yaz, sonra `docker compose up -d`.
+- Docker bu makinede yok. Kurulunca geliştirme veritabanı: `.env` içine `POSTGRES_PASSWORD` yaz, sonra `docker compose up -d`.
+- Üretim: `docker compose -f docker-compose.prod.yml --env-file .env.production up -d` (Caddy, yalnızca 80/443).
 - `UNABLE_TO_VERIFY_LEAF_SIGNATURE` görülürse PowerShell: `$env:NODE_OPTIONS="--use-system-ca"`
 
 ## Dal
@@ -24,8 +37,20 @@ npm install && npm run check
 ## Klasörler
 
 ```
-apps/web          arayüz kabuğu (Next.js sonraki faz)
-apps/api          sağlık yanıtı
-packages/shared   env şeması (Zod) ve ortak tipler
+apps/web          giriş/kayıt, plan/seans, ölçüm, beslenme, analiz, koç, akış ve yönetim arayüzü (Next.js sonraki faz)
+apps/api          HTTP auth/admin/ölçüm/antrenman/içgörü/beslenme/sosyal/koç, Prisma şema ve migration
+packages/shared   env/auth şeması (Zod) ve ortak tipler
+deploy/Caddyfile  üretim ters vekil, HTTPS, sıkıştırma
+docs/ARCHITECTURE.md  modül sınırları
+docs/DATA.md          ER, sözlük, indeksler
+docs/DEPLOY.md        yayın, DNS, SSL
+docs/BACKUP.md        yedek, geri yükleme, geri dönüş
+docs/OPS.md           izleme, olay, saklama, maliyet
+docs/RELEASE.md       sürüm, regresyon, geri alma
+docs/THREAT_MODEL.md  STRIDE ve kişisel veri
+docs/CACHE.md         önbellek TTL
+testler/TEST_RAPORU.md  faz 12 kabul kanıtları
 .github/workflows CI: check, npm audit, gitleaks
 ```
+
+Şema: `npm run db:generate`. Üretim migration: yedek sonrası `npm run db:migrate`.

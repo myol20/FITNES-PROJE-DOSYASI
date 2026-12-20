@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Akış · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Akış yenilenemedi.</div>
+      <p class="muted">Fitnes</p>
+      <h1>Akış</h1>
+      <nav class="nav-links" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/akis">Akış</a>
+        <a href="/bildirimler">Bildirimler</a>
+        <a href="/profil">Profil</a>
+      </nav>
+
+      <section class="card" aria-labelledby="consent-title">
+        <h2 id="consent-title">Paylaşım rızası</h2>
+        <p class="muted">Paylaşımlar varsayılan olarak yalnızca sana görünür. Stüdyo veya antrenör ile paylaşmak için açık rıza gerekir.</p>
+        <label>
+          <input id="share-consent" type="checkbox" />
+          Paylaşıma açık rıza veriyorum
+        </label>
+        <p id="consent-success" class="muted" hidden></p>
+        <p id="consent-error" class="error" hidden></p>
+        <button id="save-consent" class="ghost" type="button">Rızayı kaydet</button>
+      </section>
+
+      <section class="card" aria-labelledby="compose-title">
+        <h2 id="compose-title">Yeni paylaşım</h2>
+        <form id="post-form" class="stack">
+          <input id="edit-id" type="hidden" />
+          <label for="post-body">Metin</label>
+          <textarea id="post-body" name="body" maxlength="500" required></textarea>
+          <label for="post-kind">Tür</label>
+          <select id="post-kind" name="kind">
+            <option value="note">Not</option>
+            <option value="session">Seans özeti</option>
+            <option value="badge">Rozet</option>
+          </select>
+          <label for="post-visibility">Gizlilik</label>
+          <select id="post-visibility" name="visibility">
+            <option value="private">Yalnızca ben</option>
+            <option value="coach">Antrenörüm</option>
+            <option value="members">Stüdyo üyeleri</option>
+          </select>
+          <p id="privacy-hint" class="privacy-pill">Gizlilik: Yalnızca ben</p>
+          <label for="session-id">Seans kimliği (seans özeti için)</label>
+          <input id="session-id" name="sessionId" maxlength="36" />
+          <label for="badge-key">Rozet</label>
+          <select id="badge-key" name="badgeKey">
+            <option value="">Seç</option>
+            <option value="first_session">İlk seans</option>
+            <option value="streak_3">3 gün seri</option>
+            <option value="streak_7">7 gün seri</option>
+            <option value="first_nutrition">İlk beslenme kaydı</option>
+            <option value="first_share">İlk paylaşım</option>
+          </select>
+          <label for="post-media">Görsel (JPEG, PNG, WebP, en fazla 1,5 MB)</label>
+          <input id="post-media" name="media" type="file" accept="image/jpeg,image/png,image/webp" />
+          <p id="form-error" class="error" hidden></p>
+          <p id="form-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Paylaş</button>
+          <button id="cancel-edit" class="ghost" type="button" hidden>Vazgeç</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="badge-title">
+        <h2 id="badge-title">Rozetler</h2>
+        <p id="badge-empty" class="muted">Henüz rozet yok. Seans bitirince veya kayıt ekleyince burada görünür.</p>
+        <ul id="badge-list" class="session-list" hidden></ul>
+      </section>
+
+      <section aria-labelledby="feed-title">
+        <h2 id="feed-title">Stüdyo akışı</h2>
+        <div id="feed-loading" class="skeleton" hidden></div>
+        <p id="feed-empty" class="muted" hidden>Akış boş. İlk paylaşımı sen yapabilirsin.</p>
+        <p id="feed-error" class="error" hidden></p>
+        <button id="feed-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+        <div id="feed-list"></div>
+        <button id="feed-more" class="ghost" type="button" hidden>Daha fazla</button>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/akis">Akış</a>
+        <a href="/bildirimler">Bildirim</a>
+        <a href="/profil">Profil</a>
+      </nav>
+    </main>
+    <dialog id="delete-dialog">
+      <p>Bu paylaşım silinsin mi?</p>
+      <form method="dialog" class="row">
+        <button class="ghost" value="cancel">Vazgeç</button>
+        <button class="danger" value="ok">Sil</button>
+      </form>
+    </dialog>
+    <script src="/auth.js"></script>
+    <script src="/social.js"></script>
+  </body>
+</html>

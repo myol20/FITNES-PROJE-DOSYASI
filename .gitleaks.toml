@@ -5,4 +5,4 @@ useDefault = true
 
 [allowlist]
 description = "örnek ve boş env"
-paths = ['''\.env\.example$''']
+paths = ['''\.env\.example$''', '''\.env\.production\.example$''']

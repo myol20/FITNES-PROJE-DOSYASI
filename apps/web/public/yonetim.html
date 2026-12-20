@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yönetim · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main class="wide">
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Liste yenilenemedi.</div>
+      <p class="muted">Fitnes</p>
+      <h1>Kullanıcılar</h1>
+      <nav class="nav-links" aria-label="Yönetim">
+        <a href="/yonetim">Kullanıcılar</a>
+        <a href="/yonetim/audit">İşlem kaydı</a>
+        <a href="/yonetim/ayarlar">Ayarlar</a>
+        <a href="/yonetim/katalog">Katalog</a>
+        <a href="/yonetim/moderasyon">Moderasyon</a>
+        <a href="/yonetim/bakim">Bakım</a>
+        <a href="/profil">Profil</a>
+      </nav>
+      <form id="user-filters" class="card toolbar">
+        <label for="q">Ara</label>
+        <input id="q" name="q" type="search" maxlength="80" autocomplete="off" />
+        <label for="role">Rol</label>
+        <select id="role" name="role">
+          <option value="">Tümü</option>
+          <option value="ADMIN">Yönetici</option>
+          <option value="COACH">Antrenör</option>
+          <option value="MEMBER">Üye</option>
+        </select>
+        <label for="status">Durum</label>
+        <select id="status" name="status">
+          <option value="active">Açık</option>
+          <option value="closed">Kapalı</option>
+          <option value="all">Tümü</option>
+        </select>
+        <button class="primary" type="submit">Filtrele</button>
+      </form>
+      <section class="card" aria-labelledby="assign-title">
+        <h2 id="assign-title">Antrenör ata</h2>
+        <form id="assign-form" class="stack">
+          <label for="coach-id">Antrenör</label>
+          <select id="coach-id" required></select>
+          <label for="member-id">Üye</label>
+          <select id="member-id" required></select>
+          <p id="assign-error" class="error" hidden></p>
+          <p id="assign-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Ata</button>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="create-title">
+        <h2 id="create-title">Kullanıcı ekle</h2>
+        <form id="create-user" class="stack">
+          <label for="new-email">E-posta</label>
+          <input id="new-email" type="email" required maxlength="254" />
+          <label for="new-name">Ad</label>
+          <input id="new-name" type="text" maxlength="80" />
+          <label for="new-password">Geçici parola</label>
+          <input id="new-password" type="password" required minlength="12" maxlength="128" />
+          <label for="new-role">Rol</label>
+          <select id="new-role">
+            <option value="MEMBER">Üye</option>
+            <option value="COACH">Antrenör</option>
+            <option value="ADMIN">Yönetici</option>
+          </select>
+          <p id="form-error" class="error" hidden></p>
+          <p id="form-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Kaydet</button>
+        </form>
+      </section>
+      <div id="list-loading" class="skeleton" hidden></div>
+      <p id="list-empty" class="muted" hidden>Kayıt yok. Filtreyi değiştir veya kullanıcı ekle.</p>
+      <p id="list-error" class="error" hidden></p>
+      <button id="list-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <table class="user-table" id="user-table" hidden>
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="email">E-posta</button></th>
+            <th><button type="button" data-sort="displayName">Ad</button></th>
+            <th>Rol</th>
+            <th>Durum</th>
+            <th><button type="button" data-sort="createdAt">Kayıt</button></th>
+            <th>İşlem</th>
+            <th>Kimlik</th>
+          </tr>
+        </thead>
+        <tbody id="user-body"></tbody>
+      </table>
+      <button id="load-more" class="ghost" type="button" hidden>Daha fazla</button>
+      <dialog id="close-dialog">
+        <p>Bu hesap kapatılacak. Giriş kapanır, e-posta anonimleşir.</p>
+        <div class="row">
+          <button id="close-cancel" class="ghost" type="button">Vazgeç</button>
+          <button id="close-confirm" class="danger" type="button">Hesabı kapat</button>
+        </div>
+      </dialog>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/admin.js"></script>
+  </body>
+</html>

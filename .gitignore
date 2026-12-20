@@ -6,7 +6,11 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.production.example
 *.log
 .DS_Store
 .tools/
 *.tsbuildinfo
+.mail-outbox/
+.social-media/
+.backups/

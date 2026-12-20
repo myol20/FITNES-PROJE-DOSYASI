@@ -8,6 +8,6 @@
 - **Hassas veri var mı?** Evet: e-posta ve vücut ölçümü (sağlık). Ödeme yok.
 - **Hedef:** mobil öncelikli
 - **Performans hedefi:** LCP < 2.5 sn, API p95 < 300 ms
-- **Kapsam dışı:** ödeme, mağaza, AI koç (faz 10’a kadar)
-- **Aktif faz:** faz-02
+- **Kapsam dışı:** ödeme, mağaza
+- **Aktif faz:** faz-14 bitti; sonraki faz yok. Faz 13 Docker/alan adı bu makinede hâlâ bekliyor.
 - **Varsayım:** Brief boştu; ürün stüdyo üye + antrenör takibi olarak dolduruldu.

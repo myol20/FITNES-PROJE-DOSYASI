@@ -6,13 +6,13 @@
 Güvenli etkileşim ve motivasyon.
 
 ## Görevler
-- [ ] Paylaşım türleri ve gizlilik seviyeleri (varsayılan özel).
-- [ ] Medya yükleme kontrolleri.
-- [ ] Beğeni/yorum/düzenleme/silme.
-- [ ] Raporlama, engelleme, moderasyon kuyruğu.
-- [ ] Rozet/seri kuralları sunucuda, idempotent.
-- [ ] Bildirim + akış pagination.
-- [ ] Spam/tekrar istek/yetkisiz medya testleri.
+- [x] Paylaşım türleri ve gizlilik seviyeleri (varsayılan özel).
+- [x] Medya yükleme kontrolleri.
+- [x] Beğeni/yorum/düzenleme/silme.
+- [x] Raporlama, engelleme, moderasyon kuyruğu.
+- [x] Rozet/seri kuralları sunucuda, idempotent.
+- [x] Bildirim + akış pagination.
+- [x] Spam/tekrar istek/yetkisiz medya testleri.
 
 ## Kriter kontrolü
 - 🔒 Güvenlik: Açık rıza, içerik moderasyonu, medya erişim yetkisi.
@@ -20,9 +20,9 @@ Güvenli etkileşim ve motivasyon.
 - 🎨 UX: Akıcı kaydırma, iyimser beğeni, net gizlilik göstergesi.
 
 ## Kabul kriterleri
-- [ ] Gizlilik ve raporlama çalışıyor.
-- [ ] Mükerrer rozet yok.
-- [ ] Spam sınırlanıyor.
+- [x] Gizlilik ve raporlama çalışıyor.
+- [x] Mükerrer rozet yok.
+- [x] Spam sınırlanıyor.
 
 ## Cursor başlangıç istemi
 > `@ROADMAP.md @PROJECT_BRIEF.md @fazlar/faz-09-sosyal-ve-bildirim.md` Faz 09'i uygula. Önce ≤5 maddelik plan çıkar, sonra görevleri sırayla yap, her görevden sonra test et. Bitince ROADMAP durumunu güncelle.

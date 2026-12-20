@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Koç · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="coach">
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Koç yanıtı alınamadı.</div>
+      <p class="muted">Fitnes</p>
+      <h1>Koç</h1>
+      <p id="coach-disclaimer" class="muted"></p>
+      <p id="coach-quota" class="muted"></p>
+      <nav class="nav-links" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/plan">Plan</a>
+        <a href="/analiz">Analiz</a>
+        <a href="/koc">Koç</a>
+        <a href="/profil">Profil</a>
+      </nav>
+
+      <section id="member-box" class="card" hidden>
+        <label for="member-id">Üye</label>
+        <select id="member-id"></select>
+      </section>
+
+      <div id="coach-loading" class="skeleton" hidden></div>
+      <p id="coach-empty" class="muted" hidden>Henüz soru yok. Planın veya kaydın hakkında kısa bir soru yaz.</p>
+      <p id="coach-error" class="error" hidden></p>
+      <button id="coach-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <div id="coach-history" hidden></div>
+      <p id="coach-stream" class="card" hidden aria-live="polite"></p>
+      <p id="coach-fallback" class="banner" hidden></p>
+
+      <form id="coach-form" class="stack card">
+        <label for="coach-message">Sorun</label>
+        <textarea id="coach-message" name="message" maxlength="500" rows="3" required></textarea>
+        <p id="coach-form-error" class="error" hidden></p>
+        <button class="primary" type="submit">Sor</button>
+      </form>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/coach.js"></script>
+  </body>
+</html>

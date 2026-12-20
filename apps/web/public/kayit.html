@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kayıt · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <p class="muted">Fitnes</p>
+      <h1>Kayıt</h1>
+      <form id="register-form" class="card" novalidate>
+        <label for="displayName">Ad (isteğe bağlı)</label>
+        <input id="displayName" name="displayName" maxlength="80" autocomplete="nickname" />
+        <label for="email">E-posta</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="password">Parola</label>
+        <div class="row">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            required
+          />
+          <button
+            id="toggle-password"
+            class="ghost"
+            type="button"
+            aria-pressed="false"
+            aria-controls="password"
+          >
+            Göster
+          </button>
+        </div>
+        <p class="muted">En az 12 karakter, bir harf ve bir rakam.</p>
+        <p id="form-error" class="error" hidden></p>
+        <p id="form-success" class="muted" hidden></p>
+        <button class="primary" type="submit">Kayıt ol</button>
+      </form>
+      <p class="muted"><a href="/giris">Zaten hesabın var mı? Giriş yap</a></p>
+    </main>
+    <script src="/auth.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+!.env.production.example
+dist
+coverage
+.tools
+.mail-outbox
+.social-media
+.backups
+*.log
+docs
+fazlar
+testler

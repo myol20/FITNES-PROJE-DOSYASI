@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Profil · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <button id="renew-session" class="ghost" type="button">Oturumu yenile</button>
+      <h1>Profil</h1>
+      <section id="profile-box" class="card">
+        <p id="profile-name">Yükleniyor…</p>
+        <p id="profile-role" class="muted"></p>
+        <p><a href="/bugun">Bugün</a></p>
+        <p><a href="/plan">Plan</a></p>
+        <p><a href="/gecmis">Geçmiş</a></p>
+        <p><a href="/olcumler">Ölçümler</a></p>
+        <p><a href="/beslenme">Beslenme</a></p>
+        <p><a href="/analiz">Analiz ve öneriler</a></p>
+        <p><a href="/koc">Koç</a></p>
+        <p><a href="/akis">Akış</a></p>
+        <p><a href="/bildirimler">Bildirimler</a></p>
+        <p id="coach-link" hidden><a href="/antrenor">Atanan üyeler</a></p>
+        <p><a href="/geri-bildirim">Geri bildirim</a></p>
+        <p><a href="/oturumlar">Cihazlar ve oturumlar</a></p>
+        <p id="admin-link" hidden><a href="/yonetim">Yönetim paneli</a></p>
+        <button id="logout" class="primary" type="button">Çıkış yap</button>
+      </section>
+    </main>
+    <script src="/auth.js"></script>
+  </body>
+</html>

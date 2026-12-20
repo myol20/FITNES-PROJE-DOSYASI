@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Katalog · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="catalog">
+    <main class="wide">
+      <h1>Hareket kataloğu</h1>
+      <nav class="nav-links" aria-label="Yönetim">
+        <a href="/yonetim">Kullanıcılar</a>
+        <a href="/yonetim/katalog">Katalog</a>
+        <a href="/yonetim/audit">İşlem kaydı</a>
+        <a href="/profil">Profil</a>
+      </nav>
+      <form id="catalog-form" class="card stack">
+        <input id="exercise-id" type="hidden" />
+        <label for="name">Ad</label>
+        <input id="name" name="name" maxlength="80" required />
+        <label for="muscleGroup">Kas grubu</label>
+        <select id="muscleGroup">
+          <option value="chest">Göğüs</option>
+          <option value="back">Sırt</option>
+          <option value="legs">Bacak</option>
+          <option value="shoulders">Omuz</option>
+          <option value="arms">Kol</option>
+          <option value="core">Karın</option>
+          <option value="full">Tüm vücut</option>
+          <option value="cardio">Kardiyo</option>
+        </select>
+        <label for="equipment">Ekipman</label>
+        <select id="equipment">
+          <option value="barbell">Barbell</option>
+          <option value="dumbbell">Dambıl</option>
+          <option value="machine">Makine</option>
+          <option value="bodyweight">Vücut ağırlığı</option>
+          <option value="cable">Kablo</option>
+          <option value="other">Diğer</option>
+        </select>
+        <p id="form-error" class="error" hidden></p>
+        <button class="primary" type="submit">Kaydet</button>
+      </form>
+      <p id="catalog-empty" class="muted" hidden>Katalog boş. İlk hareketi ekle.</p>
+      <p id="catalog-error" class="error" hidden></p>
+      <ul id="catalog-list" class="session-list"></ul>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

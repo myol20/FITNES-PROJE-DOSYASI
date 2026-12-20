@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plan · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="plan">
+    <main>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Plan yenilenemedi.</div>
+      <h1>Haftalık plan</h1>
+      <p id="plan-title" class="muted"></p>
+      <section id="member-box" class="card" hidden>
+        <label for="member-id">Üye</label>
+        <select id="member-id"></select>
+      </section>
+      <div id="plan-loading" class="skeleton" hidden></div>
+      <p id="plan-empty" class="muted" hidden>Henüz plan yok. Antrenörün plan atayınca burada görünür.</p>
+      <p id="plan-error" class="error" hidden></p>
+      <button id="plan-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <div id="week-list"></div>
+      <nav class="bottom-nav" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/plan">Plan</a>
+        <a href="/olcumler">Ölçüm</a>
+        <a href="/profil">Profil</a>
+      </nav>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

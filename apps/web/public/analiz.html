@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analiz · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="insights">
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Analiz yenilenemedi.</div>
+      <p class="muted">Fitnes</p>
+      <h1>Analiz</h1>
+      <p id="insight-disclaimer" class="muted"></p>
+      <nav class="nav-links" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/plan">Plan</a>
+        <a href="/olcumler">Ölçüm</a>
+        <a href="/analiz">Analiz</a>
+        <a href="/profil">Profil</a>
+      </nav>
+
+      <section id="member-box" class="card" hidden>
+        <label for="member-id">Üye</label>
+        <select id="member-id"></select>
+      </section>
+
+      <p id="insight-insufficient" class="banner" hidden>
+        Bazı özetler için veri yetersiz. Yeni kayıt ekledikçe eğilim netleşir.
+      </p>
+
+      <div id="insight-loading" class="skeleton" hidden></div>
+      <p id="insight-empty" class="muted" hidden>Gösterilecek kart yok. Kısıtları veya reddedilen önerileri kontrol et.</p>
+      <p id="insight-error" class="error" hidden></p>
+      <button id="insight-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <div id="insight-list" hidden></div>
+
+      <section id="pref-box" class="card" hidden>
+        <h2>Kısıtlar</h2>
+        <form id="pref-form" class="stack">
+          <label>
+            <input id="hide-body" type="checkbox" />
+            Vücut ölçümü özetlerini gizle
+          </label>
+          <label for="max-sessions">Haftalık en fazla seans</label>
+          <select id="max-sessions">
+            <option value="">Sınır yok</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+          </select>
+          <fieldset>
+            <legend>Kullanmak istemediğin ekipman</legend>
+            <label><input type="checkbox" name="equipment" value="barbell" /> Barbell</label>
+            <label><input type="checkbox" name="equipment" value="dumbbell" /> Dambıl</label>
+            <label><input type="checkbox" name="equipment" value="machine" /> Makine</label>
+            <label><input type="checkbox" name="equipment" value="bodyweight" /> Vücut ağırlığı</label>
+            <label><input type="checkbox" name="equipment" value="cable" /> Kablo</label>
+            <label><input type="checkbox" name="equipment" value="other" /> Diğer</label>
+          </fieldset>
+          <p id="pref-error" class="error" hidden></p>
+          <p id="pref-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Kısıtları kaydet</button>
+        </form>
+      </section>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/insights.js"></script>
+  </body>
+</html>

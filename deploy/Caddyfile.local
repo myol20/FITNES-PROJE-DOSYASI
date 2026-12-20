@@ -1,0 +1,5 @@
+localhost:8443 {
+	tls internal
+	encode gzip zstd
+	reverse_proxy {$APP_UPSTREAM:127.0.0.1:3000}
+}

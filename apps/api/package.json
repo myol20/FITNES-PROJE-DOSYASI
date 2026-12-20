@@ -6,6 +6,8 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.4.3",
     "@prisma/client": "^7.10.1",
+    "hash-wasm": "^4.13.0",
+    "pg": "^8.23.1",
     "prisma": "^7.10.1"
   }
 }

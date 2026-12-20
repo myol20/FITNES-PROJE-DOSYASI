@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Antrenör · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="coach">
+    <main>
+      <h1>Atanan üyeler</h1>
+      <p id="coach-empty" class="muted" hidden>Atanan üye yok. Yönetici atama yapınca burada görünür.</p>
+      <p id="coach-error" class="error" hidden></p>
+      <ul id="member-list" class="session-list"></ul>
+      <p><a href="/profil">Profil</a></p>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+# Bilinen sınırlamalar
+
+- Doğrulama ve sıfırlama postası SMTP yerine `.mail-outbox/` dosyasına yazılır.
+- Next.js henüz yok; arayüz `apps/web/public` statik sayfalardır.
+- Ödeme ve mağaza kapsam dışıdır.
+- AI koç varsayılanı `mock`; gerçek model için sunucuda `AI_API_KEY` gerekir.
+- Ses kaydı ve mikrofon kapalıdır.
+- Katalog hareket medyası yoktur.
+- CDN zorunlu değildir; isteğe bağlı önbellek katmanıdır.
+- Bu depoda genel demo sunucusu yoktur. Canlı alan adı DNS ve sunucu kurulunca açılır.
+- Docker bu geliştirme makinesinde kurulu olmayabilir; üretim compose dosyaları yine de teslim edilir.

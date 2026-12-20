@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oturumlar · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <button id="renew-session" class="ghost" type="button">Oturumu yenile</button>
+      <h1>Oturumlar</h1>
+      <section id="sessions-box" class="card">
+        <p id="sessions-empty" class="muted" hidden>
+          Açık oturum yok. Giriş yaptığında cihazların burada listelenir.
+        </p>
+        <ul id="session-list" class="session-list"></ul>
+        <p id="form-error" class="error" hidden></p>
+        <button id="logout-all" class="primary" type="button">Tüm cihazlardan çık</button>
+      </section>
+      <p class="muted"><a href="/profil">Profile dön</a></p>
+    </main>
+    <script src="/auth.js"></script>
+  </body>
+</html>

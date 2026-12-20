@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seans · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="session">
+    <main>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Set kaydı bekleyebilir.</div>
+      <h1>Seans</h1>
+      <p id="progress-label" class="muted">0 set</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <div id="session-loading" class="skeleton" hidden></div>
+      <p id="session-empty" class="muted" hidden>Bu seans için hareket yok. Plandan veya katalogdan hareket eklenince burada görünür.</p>
+      <p id="session-error" class="error" hidden></p>
+      <button id="session-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <div id="exercise-list"></div>
+      <button id="finish-session" class="primary" type="button">Seansı bitir</button>
+      <p><a href="/bugun">Bugüne dön</a></p>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

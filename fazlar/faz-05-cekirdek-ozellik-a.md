@@ -6,13 +6,13 @@
 Projenin ana değer akışını geliştirmek (ör. kayıt/ölçüm/sipariş/içerik).
 
 ## Görevler
-- [ ] Alan modelini ve formu tanımla; sunucu doğrulaması.
-- [ ] Ekle/düzenle/sil/listele + geçmiş.
-- [ ] Tarih/aralık/filtre ile görünümler ve grafik.
-- [ ] Boş ve tek-kayıt durumları.
-- [ ] Erişimi sahibi + yetkili role sınırla.
-- [ ] Aktarım ve depolamada koruma doğrula.
-- [ ] Testler: normal + uç durum + IDOR.
+- [x] Alan modelini ve formu tanımla; sunucu doğrulaması.
+- [x] Ekle/düzenle/sil/listele + geçmiş.
+- [x] Tarih/aralık/filtre ile görünümler ve grafik.
+- [x] Boş ve tek-kayıt durumları.
+- [x] Erişimi sahibi + yetkili role sınırla.
+- [x] Aktarım ve depolamada koruma doğrula.
+- [x] Testler: normal + uç durum + IDOR.
 
 ## Kriter kontrolü
 - 🔒 Güvenlik: Sahiplik kontrolü, hassas alan şifreleme değerlendirmesi.
@@ -20,9 +20,9 @@ Projenin ana değer akışını geliştirmek (ör. kayıt/ölçüm/sipariş/içe
 - 🎨 UX: Hızlı giriş formu, anlaşılır geri bildirim.
 
 ## Kabul kriterleri
-- [ ] Kayıtlar tarihçeli ve doğru.
-- [ ] Yetkisiz erişim reddediliyor.
-- [ ] Boş durumlar ekranı bozmuyor.
+- [x] Kayıtlar tarihçeli ve doğru.
+- [x] Yetkisiz erişim reddediliyor.
+- [x] Boş durumlar ekranı bozmuyor.
 
 ## Cursor başlangıç istemi
 > `@ROADMAP.md @PROJECT_BRIEF.md @fazlar/faz-05-cekirdek-ozellik-a.md` Faz 05'i uygula. Önce ≤5 maddelik plan çıkar, sonra görevleri sırayla yap, her görevden sonra test et. Bitince ROADMAP durumunu güncelle.

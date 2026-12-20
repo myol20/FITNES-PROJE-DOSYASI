@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yeni parola · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Yeni parola</h1>
+      <form id="reset-form" class="card" novalidate>
+        <label for="password">Yeni parola</label>
+        <div class="row">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            required
+          />
+          <button
+            id="toggle-password"
+            class="ghost"
+            type="button"
+            aria-pressed="false"
+            aria-controls="password"
+          >
+            Göster
+          </button>
+        </div>
+        <p id="form-error" class="error" hidden></p>
+        <p id="form-success" class="muted" hidden></p>
+        <button class="primary" type="submit">Parolayı kaydet</button>
+      </form>
+    </main>
+    <script src="/auth.js"></script>
+  </body>
+</html>

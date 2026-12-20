@@ -6,12 +6,12 @@
 Günlük takip/kayıt gibi destek özellikleri (ör. beslenme, görev, not).
 
 ## Görevler
-- [ ] Kayıt modeli, hedefler ve günlük toplamlar.
-- [ ] Tarih bazlı geçmiş ve düzenleme.
-- [ ] Birim, saat dilimi, gün değişimi senaryoları.
-- [ ] Hedefleri kullanıcı tercihine bağla.
-- [ ] Veri kaynağı ve tahmin uyarısı göster.
-- [ ] Testler.
+- [x] Kayıt modeli, hedefler ve günlük toplamlar.
+- [x] Tarih bazlı geçmiş ve düzenleme.
+- [x] Birim, saat dilimi, gün değişimi senaryoları.
+- [x] Hedefleri kullanıcı tercihine bağla.
+- [x] Veri kaynağı ve tahmin uyarısı göster.
+- [x] Testler.
 
 ## Kriter kontrolü
 - 🔒 Güvenlik: Kullanıcı verisi özel varsayılan.
@@ -19,9 +19,9 @@ Günlük takip/kayıt gibi destek özellikleri (ör. beslenme, görev, not).
 - 🎨 UX: Tek dokunuşla hızlı ekleme, hatırlatma.
 
 ## Kabul kriterleri
-- [ ] Toplamlar doğru.
-- [ ] Geçmiş düzenlenebiliyor.
-- [ ] Eksik veri ekranı bozmuyor.
+- [x] Toplamlar doğru.
+- [x] Geçmiş düzenlenebiliyor.
+- [x] Eksik veri ekranı bozmuyor.
 
 ## Cursor başlangıç istemi
 > `@ROADMAP.md @PROJECT_BRIEF.md @fazlar/faz-08-yardimci-moduller.md` Faz 08'i uygula. Önce ≤5 maddelik plan çıkar, sonra görevleri sırayla yap, her görevden sonra test et. Bitince ROADMAP durumunu güncelle.

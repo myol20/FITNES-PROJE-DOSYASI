@@ -25,7 +25,10 @@ function isEnoent(error: unknown): boolean {
 
 function isSecretEnvPath(filePath: string): boolean {
   const normalized = filePath.replaceAll("\\", "/");
-  if (normalized.endsWith(".env.example")) {
+  if (
+    normalized.endsWith(".env.example") ||
+    normalized.endsWith(".env.production.example")
+  ) {
     return false;
   }
   return /(^|\/)\.env($|\.)/.test(normalized);
@@ -104,7 +107,10 @@ const files = scanAll
       ...walk("packages"),
       ...walk("scripts"),
       "docker-compose.yml",
+      "docker-compose.prod.yml",
+      "Dockerfile",
       ".env.example",
+      ".env.production.example",
       ".gitleaks.toml",
     ]
   : stagedFiles();

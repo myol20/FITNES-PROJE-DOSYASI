@@ -8,6 +8,7 @@ describe("parseEnv", () => {
     assert.equal(env.NODE_ENV, "development");
     assert.equal(env.CORS_ALLOWED_ORIGINS, "http://localhost:3000");
     assert.equal(env.DATABASE_URL, undefined);
+    assert.equal(env.TRUST_PROXY, false);
   });
 
   it("kısa jwt sırrını reddeder", () => {

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geri bildirim · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Gönderilemedi.</div>
+      <h1>Geri bildirim</h1>
+      <p class="muted">Hata, kullanım veya hız notunu yaz. Sağlık ölçümü ekleme.</p>
+      <form id="feedback-form" class="card stack">
+        <label for="category">Tür</label>
+        <select id="category" name="category">
+          <option value="bug">Hata</option>
+          <option value="ux">Kullanım</option>
+          <option value="performance">Hız</option>
+          <option value="other">Diğer</option>
+        </select>
+        <label for="body">Açıklama</label>
+        <textarea id="body" name="body" minlength="8" maxlength="500" required></textarea>
+        <p id="form-error" class="error" hidden></p>
+        <p id="form-success" class="muted" hidden></p>
+        <button class="primary" type="submit">Gönder</button>
+      </form>
+      <p><a href="/profil">Profile dön</a></p>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/ops.js"></script>
+  </body>
+</html>

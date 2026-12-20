@@ -6,16 +6,16 @@
 LLM/ses/3. parti API'leri kontrollü kullanmak.
 
 ## Görevler
-- [ ] Sağlayıcı, maliyet ve limit politikası.
-- [ ] API anahtarı yalnızca backend'de.
-- [ ] Auth + yetki + rate limit.
-- [ ] Prompt injection ve kötüye kullanım önlemleri.
-- [ ] Modele yalnızca izinli, minimum veri.
-- [ ] Yanıtı şema (JSON/DTO) ile doğrula.
-- [ ] Sınır dışı konularda (sağlık, hukuk vb.) kısıtlama.
-- [ ] Ses varsa: mikrofon izni, kayıt göstergesi, saklama politikası.
-- [ ] Timeout, kota aşımı, kesinti için fallback.
-- [ ] Prompt/çıktı/veri sızıntısı testleri.
+- [x] Sağlayıcı, maliyet ve limit politikası.
+- [x] API anahtarı yalnızca backend'de.
+- [x] Auth + yetki + rate limit.
+- [x] Prompt injection ve kötüye kullanım önlemleri.
+- [x] Modele yalnızca izinli, minimum veri.
+- [x] Yanıtı şema (JSON/DTO) ile doğrula.
+- [x] Sınır dışı konularda (sağlık, hukuk vb.) kısıtlama.
+- [x] Ses varsa: mikrofon izni, kayıt göstergesi, saklama politikası. Bu fazda ses yok; mikrofon kapalı.
+- [x] Timeout, kota aşımı, kesinti için fallback.
+- [x] Prompt/çıktı/veri sızıntısı testleri.
 
 ## Kriter kontrolü
 - 🔒 Güvenlik: Anahtar istemciye gitmez; çıktı doğrulanır.
@@ -23,9 +23,9 @@ LLM/ses/3. parti API'leri kontrollü kullanmak.
 - 🎨 UX: Yükleniyor/akış göstergesi, hata durumunda zarif düşüş.
 
 ## Kabul kriterleri
-- [ ] Anahtar istemcide yok.
-- [ ] Yalnızca yetkili bağlam kullanılıyor.
-- [ ] Hata senaryoları test edilmiş.
+- [x] Anahtar istemcide yok.
+- [x] Yalnızca yetkili bağlam kullanılıyor.
+- [x] Hata senaryoları test edilmiş.
 
 ## Cursor başlangıç istemi
 > `@ROADMAP.md @PROJECT_BRIEF.md @fazlar/faz-10-ai-ve-entegrasyon.md` Faz 10'i uygula. Önce ≤5 maddelik plan çıkar, sonra görevleri sırayla yap, her görevden sonra test et. Bitince ROADMAP durumunu güncelle.

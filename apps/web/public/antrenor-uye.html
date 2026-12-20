@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Üye planı · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="coach-member">
+    <main>
+      <h1>Üye planı</h1>
+      <form id="plan-form" class="card stack">
+        <input id="plan-id" type="hidden" />
+        <label for="title">Plan adı</label>
+        <input id="title" name="title" maxlength="80" required />
+        <label for="dayOfWeek">Gün</label>
+        <select id="dayOfWeek">
+          <option value="1">Pazartesi</option>
+          <option value="2">Salı</option>
+          <option value="3">Çarşamba</option>
+          <option value="4">Perşembe</option>
+          <option value="5">Cuma</option>
+          <option value="6">Cumartesi</option>
+          <option value="7">Pazar</option>
+        </select>
+        <label for="exercise-id">Hareket</label>
+        <select id="exercise-id"></select>
+        <label for="targetSets">Set</label>
+        <input id="targetSets" type="number" min="1" max="20" value="3" />
+        <label for="targetReps">Tekrar</label>
+        <input id="targetReps" type="number" min="1" max="100" value="8" />
+        <button id="add-item" class="ghost" type="button">Hareket ekle</button>
+        <ul id="item-list" class="session-list"></ul>
+        <p id="form-error" class="error" hidden></p>
+        <p id="form-success" class="muted" hidden></p>
+        <button class="primary" type="submit">Kaydet</button>
+      </form>
+      <p><a href="/antrenor">Üyelere dön</a></p>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

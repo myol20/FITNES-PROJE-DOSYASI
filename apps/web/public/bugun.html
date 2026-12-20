@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bugün · Fitnes</title>
+    <link rel="stylesheet" href="/tokens.css" />
+  </head>
+  <body data-page="today">
+    <main>
+      <div id="session-banner" class="banner" hidden></div>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Plan yenilenemedi.</div>
+      <p class="muted">Fitnes</p>
+      <h1>Bugün</h1>
+      <p id="today-day" class="muted"></p>
+      <section id="member-box" class="card" hidden>
+        <label for="member-id">Üye</label>
+        <select id="member-id"></select>
+      </section>
+      <div id="today-loading" class="skeleton" hidden></div>
+      <p id="today-empty" class="muted" hidden></p>
+      <p id="today-error" class="error" hidden></p>
+      <button id="today-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+      <ul id="today-list" class="session-list card" hidden></ul>
+      <button id="start-session" class="primary" type="button" hidden>Seansı başlat</button>
+      <p><a href="/gecmis">Geçmiş ve rekorlar</a></p>
+      <p><a href="/beslenme">Beslenme kaydı</a></p>
+      <p><a href="/analiz">Analiz ve öneriler</a></p>
+      <p><a href="/koc">Koç</a></p>
+      <p><a href="/akis">Akış ve rozetler</a></p>
+      <p><a href="/bildirimler">Bildirimler</a></p>
+      <nav class="bottom-nav" aria-label="Ana">
+        <a href="/bugun">Bugün</a>
+        <a href="/plan">Plan</a>
+        <a href="/olcumler">Ölçüm</a>
+        <a href="/profil">Profil</a>
+      </nav>
+    </main>
+    <script src="/auth.js"></script>
+    <script src="/workouts.js"></script>
+  </body>
+</html>

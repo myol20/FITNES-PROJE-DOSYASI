@@ -6,16 +6,16 @@
 Canlı sistemi sürdürülebilir kılmak.
 
 ## Görevler
-- [ ] Hata ve sağlık izleme; olay müdahale süreci.
-- [ ] Geri bildirim sınıflandırma/önceliklendirme.
-- [ ] Güvenlik yamaları kontrollü uygula.
-- [ ] Yedek geri yükleme periyodik doğrula.
-- [ ] Sürümler arası performans karşılaştırması.
-- [ ] API/AI/depolama maliyet izleme.
-- [ ] Saklama/silme politikası uygula.
-- [ ] Küçük sürümler + geri alma planı + CHANGELOG.
-- [ ] Her sürüm öncesi regresyon testi.
-- [ ] Felaket kurtarma provası.
+- [x] Hata ve sağlık izleme; olay müdahale süreci.
+- [x] Geri bildirim sınıflandırma/önceliklendirme.
+- [x] Güvenlik yamaları kontrollü uygula.
+- [x] Yedek geri yükleme periyodik doğrula.
+- [x] Sürümler arası performans karşılaştırması.
+- [x] API/AI/depolama maliyet izleme.
+- [x] Saklama/silme politikası uygula.
+- [x] Küçük sürümler + geri alma planı + CHANGELOG.
+- [x] Her sürüm öncesi regresyon testi.
+- [x] Felaket kurtarma provası.
 
 ## Kriter kontrolü
 - 🔒 Güvenlik: Yama süreci, erişim gözden geçirme.
@@ -23,9 +23,9 @@ Canlı sistemi sürdürülebilir kılmak.
 - 🎨 UX: Geri bildirimle UX iyileştirme döngüsü.
 
 ## Kabul kriterleri
-- [ ] Sorumluluklar tanımlı.
-- [ ] Yedek kontrolleri kayıtlı.
-- [ ] Sürüm/regresyon süreci belgeli.
+- [x] Sorumluluklar tanımlı.
+- [x] Yedek kontrolleri kayıtlı.
+- [x] Sürüm/regresyon süreci belgeli.
 
 ## Cursor başlangıç istemi
 > `@ROADMAP.md @PROJECT_BRIEF.md @fazlar/faz-14-bakim-ve-iyilestirme.md` Faz 14'i uygula. Önce ≤5 maddelik plan çıkar, sonra görevleri sırayla yap, her görevden sonra test et. Bitince ROADMAP durumunu güncelle.
