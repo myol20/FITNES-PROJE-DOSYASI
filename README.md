@@ -20,6 +20,14 @@ npm install && npm run check
 
 Geliştirme sunucusu: `npm run dev` → `http://localhost:3000/giris`. Doğrulama postası `.mail-outbox/` altına yazılır.
 
+Demo giriş (yerel PGlite, `npm run dev` sonrası):
+
+| Rol      | E-posta               | Parola         |
+| -------- | --------------------- | -------------- |
+| Yönetici | `admin@example.test`  | `GucluParola1` |
+| Antrenör | `coach@example.test`  | `GucluParola1` |
+| Üye      | `member@example.test` | `GucluParola1` |
+
 Üretim derlemesi: `npm run build`. Üretim süreci: `npm start` (`NODE_ENV=production`, HTTPS köken, Postgres, sırlar).
 
 `check`: lint, biçim, tip denetimi, test, gizli desen taraması.

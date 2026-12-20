@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Db } from "./db.ts";
+import { applyDemoLoginHashes } from "./seed-demo.ts";
 
 const MIGRATIONS_DIR = "apps/api/prisma/migrations";
 
@@ -75,4 +76,5 @@ export async function applyMigrations(db: Db): Promise<void> {
 export async function applySeed(db: Db): Promise<void> {
   const seed = readFileSync("apps/api/prisma/seed.sql", "utf8");
   await db.exec(seed);
+  await applyDemoLoginHashes(db);
 }
