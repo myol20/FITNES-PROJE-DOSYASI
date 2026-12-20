@@ -1,0 +1,26 @@
+---
+description: Güvenlik kuralları (backend, auth, API, veri)
+globs: ["**/*.ts","**/*.tsx","**/*.prisma","**/*.sql","**/Dockerfile","**/docker-compose*.yml"]
+alwaysApply: false
+---
+**Girdi/Çıktı**
+- Tüm dış girdi sunucuda Zod/DTO ile doğrulanır (tip, uzunluk, aralık, enum). İstemci doğrulaması yeterli sayılmaz.
+- SQL yalnızca ORM/parametreli sorgu; string birleştirme yasak. HTML çıktısında `dangerouslySetInnerHTML` yasak (sanitize edilmeden).
+- Hata yanıtı genel; stack trace/SQL/iç yapı istemciye sızmaz.
+
+**Kimlik ve yetki**
+- Parola: Argon2id. Access token kısa ömürlü, refresh token rotasyonlu ve DB'de hash'li.
+- Her endpoint: authN → RBAC → **kaynak sahipliği (IDOR)** kontrolü. "Gizli URL" güvenlik sayılmaz.
+- Yönetici işlemleri audit log'a yazılır (kim, ne, ne zaman).
+
+**Gizli bilgi**
+- Secret yalnızca env/secret store'da. İstemci bundle'ına (`NEXT_PUBLIC_*`) secret konmaz.
+- Parola, token, kişisel veri, ham AI istemi loglanmaz.
+
+**Altyapı**
+- CORS allowlist, güvenlik başlıkları (CSP, HSTS, X-Content-Type-Options, frame koruması), güvenli cookie (HttpOnly, Secure, SameSite).
+- Rate limit: login, kayıt, parola sıfırlama, yükleme, AI uçları.
+- Dosya yükleme: tür/boyut/magic-byte kontrolü, rastgele dosya adı, yetkili erişim.
+- `npm audit`/bağımlılık taraması CI'da; kritik bulgu birleştirmeyi engeller.
+- Veri minimizasyonu: gerekmeyen kişisel veri toplanmaz/saklanmaz; saklama ve silme politikası yazılıdır.
+- AI/LLM: prompt injection varsayılır; modele yalnızca gerekli ve yetkili veri gönderilir; çıktı şema ile doğrulanır.

@@ -1,0 +1,7 @@
+node_modules
+coverage
+dist
+.tools
+package-lock.json
+fazlar
+.cursor

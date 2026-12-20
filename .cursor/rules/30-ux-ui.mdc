@@ -1,0 +1,14 @@
+---
+description: UI/UX, erişilebilirlik ve modern tasarım kuralları
+globs: ["**/*.tsx","**/*.css","**/components/**"]
+alwaysApply: false
+---
+- Mobil öncelikli, duyarlı tasarım; dokunma alanı ≥ 44 px; ana eylem baş parmak erişiminde.
+- Tasarım token'ları (renk, boşluk, yazı, radius, gölge) tek yerde; sabit renk/px'i bileşene gömme. Açık/koyu tema desteği.
+- Her veri ekranı 5 durumu karşılar: **loading (skeleton), empty, error (tekrar dene), success, offline**.
+- Formlar: anlık ve anlaşılır doğrulama, hata alanın yanında, odak yönetimi, gönderimde çift tıklama engeli, kaybedilmeyecek taslak.
+- Erişilebilirlik (WCAG 2.2 AA): kontrast ≥ 4.5:1, klavye ile tam kullanım, görünür focus, `label`/`aria` etiketleri, anlamlı HTML, `prefers-reduced-motion`.
+- Mikro etkileşim sade ve hızlı (≤ 200 ms); animasyon bilgi vermiyorsa ekleme.
+- Boş/hatalı durumda ne olduğunu + sonraki adımı söyle; teknik jargon gösterme.
+- Metin tonu tutarlı, kısa, eylem odaklı. Yıkıcı eylemde onay ve geri alma.
+- Bileşenler küçük ve yeniden kullanılabilir; aynı işi yapan ikinci bileşen yazma.

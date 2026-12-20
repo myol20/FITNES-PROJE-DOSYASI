@@ -1,0 +1,11 @@
+---
+description: Test ve kalite kuralları
+globs: ["**/*.test.ts","**/*.spec.ts","**/*.e2e.ts","testler/**"]
+alwaysApply: false
+---
+- Piramit: çok unit → orta integration → az ama kritik akışlarda e2e.
+- Her endpoint için: başarılı, doğrulama hatası, yetkisiz (401), yanlış rol (403), başkasının kaynağı (IDOR) testi.
+- Uç durum: boş, sınır değer, çok uzun metin, negatif/geleceğe dönük tarih, çift istek, eşzamanlılık.
+- Test verisi sentetik; gerçek kişisel veri kullanma. Testler birbirinden bağımsız ve tekrarlanabilir.
+- Hata düzeltmesi = önce hatayı yakalayan test, sonra düzeltme.
+- Birleştirmeden önce: lint + typecheck + test yeşil.

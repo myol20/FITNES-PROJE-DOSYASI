@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.next/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+*.lock
+package-lock.json
+pnpm-lock.yaml
+public/uploads/
+*.min.js

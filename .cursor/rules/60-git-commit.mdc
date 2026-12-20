@@ -1,0 +1,8 @@
+---
+description: Git ve commit biçimi
+alwaysApply: false
+---
+- Branch: `faz-XX/kisa-ad`. `main` her zaman çalışır durumda.
+- Commit (Conventional Commits): `feat(faz-05): ölçüm ekleme endpoint'i`, `fix:`, `test:`, `docs:`, `refactor:`, `perf:`, `chore:`.
+- Bir commit = bir mantıksal değişiklik; gizli dosya ve büyük ikili dosya ekleme.
+- Faz bitince etiket: `v0.X.0` ve CHANGELOG satırı.

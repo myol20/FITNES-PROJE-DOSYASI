@@ -1,0 +1,8 @@
+title = "Fitnes"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "örnek ve boş env"
+paths = ['''\.env\.example$''']

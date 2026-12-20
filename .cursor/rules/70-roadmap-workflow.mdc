@@ -1,0 +1,10 @@
+---
+description: Yol haritası ile çalışma döngüsü
+globs: ["ROADMAP.md","fazlar/**"]
+alwaysApply: false
+---
+Döngü: **Oku → Planla (≤5 madde) → Uygula → Test et → Durumu güncelle**.
+- `ROADMAP.md` tablosunda yalnızca durumu değiştir: `⬜ → 🟡 → ✅`.
+- Görev kutusunu (`- [ ]`) yalnızca kod + test tamamsa işaretle.
+- Faz kabul kriterleri sağlanmadan sonraki faza geçme.
+- Opsiyonel (⚙️) fazlar proje gerektirmiyorsa `⏭️ atlandı` işaretle, nedenini yaz.

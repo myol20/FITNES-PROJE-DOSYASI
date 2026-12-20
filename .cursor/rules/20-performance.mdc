@@ -1,0 +1,21 @@
+---
+description: Hız ve performans kuralları (API, DB, frontend)
+globs: ["**/*.ts","**/*.tsx","**/*.prisma","**/*.css"]
+alwaysApply: false
+---
+**Backend/DB**
+- Liste uçları daima sayfalı (cursor tercih) ve üst limitli; `SELECT *`/sınırsız sorgu yok.
+- N+1 yasak: `include/select` ile ihtiyaç duyulan alanı çek; sık filtre/sıralama alanlarına indeks ekle.
+- Ağır iş (e-posta, rapor, medya işleme) kuyruğa/arka plana alınır.
+- Cache (Redis vb.) için TTL + invalidation kuralı yazılmadan cache eklenmez.
+- Dış servis çağrılarında timeout, retry (backoff) ve fallback zorunlu.
+
+**Frontend**
+- Sunucu bileşenlerini/SSR'ı varsayılan yap; `"use client"` yalnızca etkileşim gerektiğinde.
+- Rota bazlı code-splitting, ağır bileşenlerde dynamic import; gereksiz bağımlılık ekleme (bundle bütçesi: ilk yük JS ≤ 200 KB gz hedef).
+- Görseller: modern format (WebP/AVIF), boyut belirtilmiş, `lazy`; LCP görseli öncelikli.
+- Liste > 100 öğe: sanallaştırma veya sayfalama. Gereksiz re-render'dan kaçın (state'i aşağı it, memo ölçüyle).
+- Veri çekme: istemci cache'i (TanStack Query/SWR), debounce'lu arama, iptal edilebilir istekler.
+
+**Ölçüm**
+- Optimizasyon varsayımla değil ölçümle: Lighthouse/Web Vitals, sorgu planı (`EXPLAIN`), yük testi. Sonuç `docs/PERF_NOTLARI.md`'ye yazılır.

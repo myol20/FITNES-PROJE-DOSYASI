@@ -1,0 +1,11 @@
+---
+description: Token dostu çalışma biçimi (bağlam ve çıktı tasarrufu)
+alwaysApply: true
+---
+- Dosyaların tamamını değil, ilgili bölümü oku; geniş taramadan önce hedef dosyayı tahmin et.
+- Aynı bilgiyi tekrar etme. Yanıt: önce sonuç, sonra gerekirse kısa gerekçe. Gereksiz giriş/özet yok.
+- Kod yanıtında yalnızca değişen kısımları göster; tüm dosyayı yeniden yazma.
+- Uzun çıktı üretecek işi (örn. toplu dosya) adımlara böl; her adımda ROADMAP'i güncelle.
+- Her faz bittiğinde yeni sohbet başlat; bağlam olarak yalnızca `PROJECT_BRIEF.md` + sıradaki faz dosyasını ver.
+- Kalıcı kararları `docs/DECISIONS.md`'ye 1-3 satır yaz; sohbette tekrar açıklatma.
+- Lockfile, build çıktısı, log ve büyük veri dosyalarını okuma (`.cursorignore` korur).

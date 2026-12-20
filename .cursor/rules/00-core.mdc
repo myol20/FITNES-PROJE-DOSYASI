@@ -1,0 +1,12 @@
+---
+description: Her oturumda geçerli çekirdek kurallar
+alwaysApply: true
+---
+- Dil: kod/identifier İngilizce, kullanıcıya yanıt ve dokümantasyon Türkçe.
+- Çalışmadan önce `ROADMAP.md` durum tablosunu oku; yalnızca aktif `fazlar/faz-XX-*.md` dosyasını aç.
+- TypeScript `strict`. `any` yasak; gerekçesiz `@ts-ignore` yasak.
+- Küçük PR/commit: tek faz görevi = tek değişiklik grubu.
+- Var olan kalıpları kullan; yeni bağımlılık eklemeden önce gerekçe yaz (boyut, bakım, güvenlik).
+- Ölü kod, kullanılmayan import, `console.log` bırakma.
+- Belirsizse varsayım yap, varsayımı tek satırda belirt; yalnızca engelleyici ise soru sor.
+- Alan modelinde değişiklik = migration + test + doküman güncellemesi.
