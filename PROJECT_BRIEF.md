@@ -9,5 +9,5 @@
 - **Hedef:** mobil öncelikli
 - **Performans hedefi:** LCP < 2.5 sn, API p95 < 300 ms
 - **Kapsam dışı:** ödeme, mağaza, AI koç (faz 10’a kadar)
-- **Aktif faz:** faz-01
+- **Aktif faz:** faz-02
 - **Varsayım:** Brief boştu; ürün stüdyo üye + antrenör takibi olarak dolduruldu.
