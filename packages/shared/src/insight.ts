@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 import { equipmentTypes } from "./workout.ts";
 
-export const insightMemberIdSchema = z.uuid();
+export const insightMemberIdSchema = idSchema;
 
 export const insightKeys = [
   "weight-trend",
@@ -14,6 +15,7 @@ export const insightKeys = [
   "rec-complete-week",
   "rec-rest-cap",
   "rec-equipment-conflict",
+  "rec-muscle-balance",
 ] as const;
 
 export const insightFeedbackDecisions = ["accepted", "rejected"] as const;

@@ -10,6 +10,10 @@
     <main>
       <p class="muted">Fitnes</p>
       <h1>Kayıt</h1>
+      <p class="muted">
+        Yerelde kayıt sonrası doğrudan giriş sayfasına yönlendirilirsin. Gerçek
+        e-posta yalnızca `.env` içinde SMTP tamamlanınca gönderilir.
+      </p>
       <form id="register-form" class="card" novalidate>
         <label for="displayName">Ad (isteğe bağlı)</label>
         <input id="displayName" name="displayName" maxlength="80" autocomplete="nickname" />
@@ -38,6 +42,9 @@
         <p class="muted">En az 12 karakter, bir harf ve bir rakam.</p>
         <p id="form-error" class="error" hidden></p>
         <p id="form-success" class="muted" hidden></p>
+        <p id="verify-link-box" hidden>
+          <a id="verify-link" class="primary" href="#">E-postayı doğrula</a>
+        </p>
         <button class="primary" type="submit">Kayıt ol</button>
       </form>
       <p class="muted"><a href="/giris">Zaten hesabın var mı? Giriş yap</a></p>

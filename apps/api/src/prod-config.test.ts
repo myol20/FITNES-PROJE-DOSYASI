@@ -9,6 +9,9 @@ const secrets = {
   DATABASE_URL: "postgresql://fitnes:x@db:5432/fitnes",
   APP_ORIGIN: "https://fitnes.example",
   CORS_ALLOWED_ORIGINS: "https://fitnes.example",
+  SMTP_HOST: "smtp.example.test",
+  SMTP_USER: "noreply@example.test",
+  SMTP_PASS: "smtp-secret",
 };
 
 describe("üretim yapılandırması", () => {
@@ -28,6 +31,11 @@ describe("üretim yapılandırması", () => {
       APP_ORIGIN: "http://fitnes.example",
     });
     assert.throws(() => assertProductionConfig(env), /HTTPS/);
+  });
+
+  it("eksik SMTP’yi reddeder", () => {
+    const env = parseEnv({ NODE_ENV: "production", ...secrets, SMTP_PASS: "" });
+    assert.throws(() => assertProductionConfig(env), /SMTP/);
   });
 
   it("tam üretim sırrını kabul eder", () => {

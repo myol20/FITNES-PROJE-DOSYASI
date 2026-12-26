@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
-export const exerciseIdSchema = z.uuid();
-export const planIdSchema = z.uuid();
-export const sessionIdSchema = z.uuid();
-export const workoutMemberIdSchema = z.uuid();
+export const exerciseIdSchema = idSchema;
+export const planIdSchema = idSchema;
+export const sessionIdSchema = idSchema;
+export const workoutMemberIdSchema = idSchema;
 
 export const muscleGroups = [
   "chest",

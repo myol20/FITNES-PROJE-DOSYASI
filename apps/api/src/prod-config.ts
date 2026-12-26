@@ -1,8 +1,12 @@
 import type { AppEnv } from "../../../packages/shared/src/env.ts";
+import { smtpConfigured } from "./auth/create-mailer.ts";
 
 export function assertProductionConfig(env: AppEnv): void {
   if (env.NODE_ENV !== "production") {
     return;
+  }
+  if (!smtpConfigured(env)) {
+    throw new Error("SMTP_HOST, SMTP_USER ve SMTP_PASS üretimde zorunlu");
   }
   if (!env.DATABASE_URL) {
     throw new Error("DATABASE_URL eksik");

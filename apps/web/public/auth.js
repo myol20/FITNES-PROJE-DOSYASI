@@ -11,6 +11,14 @@ function showError(message) {
   el.textContent = message || "";
 }
 
+function showVerifyLink(data) {
+  const box = qs("verify-link-box");
+  const link = qs("verify-link");
+  if (!data.verifyUrl || !box || !link) return;
+  box.hidden = false;
+  link.href = data.verifyUrl;
+}
+
 function setBusy(form, busy) {
   const button = form.querySelector("button[type=submit]");
   if (button) button.disabled = busy;
@@ -123,10 +131,41 @@ if (loginForm) {
     setBusy(loginForm, false);
     if (!response.ok) {
       showError(data.error || "Giriş yapılamadı. Bilgileri kontrol edip tekrar dene.");
+      const resendBox = qs("verify-resend-box");
+      if (resendBox) {
+        resendBox.hidden = response.status !== 403;
+      }
       return;
     }
     rememberSession(data);
     location.href = "/bugun";
+  });
+}
+
+const verifyResend = qs("verify-resend");
+if (verifyResend) {
+  verifyResend.addEventListener("click", async () => {
+    showError("");
+    const emailEl = qs("email");
+    const email = emailEl ? emailEl.value.trim() : "";
+    if (!email) {
+      showError("Önce e-posta adresini yaz.");
+      return;
+    }
+    verifyResend.disabled = true;
+    const { data } = await api("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+    verifyResend.disabled = false;
+    if (data.verifyUrl) {
+      location.href = data.verifyUrl;
+      return;
+    }
+    showError(
+      data.message ||
+        "Doğrulama isteği alındı. Kayıtlı ve doğrulanmamış bir hesap varsa yeni bağlantı oluşturulur.",
+    );
   });
 }
 
@@ -151,6 +190,13 @@ if (registerForm) {
     }
     qs("form-success").hidden = false;
     qs("form-success").textContent = data.message;
+    const submit = registerForm.querySelector("button[type=submit]");
+    if (submit) submit.hidden = true;
+    if (data.verified) {
+      location.href = "/giris";
+      return;
+    }
+    showVerifyLink(data);
   });
 }
 

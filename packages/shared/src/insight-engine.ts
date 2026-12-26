@@ -43,6 +43,32 @@ export type InsightTodayItem = {
   equipment: string;
 };
 
+export type InsightCatalogExercise = {
+  name: string;
+  muscleGroup: string;
+  equipment: string;
+};
+
+export const MUSCLE_GROUP_LABELS: Record<string, string> = {
+  chest: "göğüs",
+  back: "sırt",
+  legs: "bacak",
+  shoulders: "omuz",
+  arms: "kol",
+  core: "core",
+  full: "tüm vücut",
+  cardio: "kardiyo",
+};
+
+const TRACKED_MUSCLE_GROUPS = [
+  "chest",
+  "back",
+  "legs",
+  "shoulders",
+  "arms",
+  "core",
+] as const;
+
 export type InsightPreferences = {
   hideBodyInsights: boolean;
   maxSessionsPerWeek: number | null;
@@ -59,6 +85,8 @@ export type InsightEngineInput = {
   preferences: InsightPreferences;
   rejectedKeys: string[];
   acceptedKeys: string[];
+  trainedMuscleGroups?: string[];
+  catalog?: InsightCatalogExercise[];
 };
 
 export type InsightReport = {
@@ -415,6 +443,72 @@ export function buildInsightReport(input: InsightEngineInput): InsightReport {
           status: "ready",
           actionLabel: "Bugüne git",
           actionHref: "/bugun",
+        },
+        input.acceptedKeys,
+      ),
+    );
+  }
+
+  const trained = new Set(
+    (input.trainedMuscleGroups ?? []).map((item) => item.toLowerCase()),
+  );
+  const missingGroups = TRACKED_MUSCLE_GROUPS.filter(
+    (group) => !trained.has(group),
+  );
+  if (finishedTotal.length >= MIN_SESSION_POINTS && missingGroups.length > 0) {
+    const excluded = new Set(input.preferences.excludedEquipment);
+    const suggestions: string[] = [];
+    for (const group of missingGroups) {
+      const match = (input.catalog ?? []).find(
+        (item) => item.muscleGroup === group && !excluded.has(item.equipment),
+      );
+      if (match) {
+        suggestions.push(
+          `${MUSCLE_GROUP_LABELS[group] ?? group}: ${match.name}`,
+        );
+      } else {
+        suggestions.push(MUSCLE_GROUP_LABELS[group] ?? group);
+      }
+    }
+    cards.push(
+      card(
+        {
+          key: "rec-muscle-balance",
+          kind: "recommendation",
+          title: "Eksik kas grupları",
+          summary: `Son kayıtlarda ${missingGroups
+            .map((group) => MUSCLE_GROUP_LABELS[group] ?? group)
+            .join(
+              ", ",
+            )} için set görünmüyor. Öneri: ${suggestions.join("; ")}.`,
+          rationale:
+            "Öneri, bitmiş seanslardaki kas grubu kayıtlarına ve katalogdaki ekipman kısıtına göre süzüldü. Bu bir yönlendirmedir, zorunluluk değildir.",
+          uncertainty: missingGroups.length >= 3 ? "medium" : "low",
+          status: "ready",
+          actionLabel: "Planı aç",
+          actionHref: "/plan",
+        },
+        input.acceptedKeys,
+      ),
+    );
+  } else if (
+    finishedTotal.length >= MIN_SESSION_POINTS &&
+    missingGroups.length === 0
+  ) {
+    cards.push(
+      card(
+        {
+          key: "rec-muscle-balance",
+          kind: "trend",
+          title: "Kas grubu dengesi",
+          summary:
+            "Son kayıtlarda göğüs, sırt, bacak, omuz, kol ve core için set var. Bu bir eğilimdir, kesin sonuç değildir.",
+          rationale:
+            "Bitmiş seanslardaki hareketlerin kas grupları sayıldı. Eksik grup kalmayınca denge özeti gösterilir.",
+          uncertainty: "medium",
+          status: "ready",
+          actionLabel: "Geçmişi gör",
+          actionHref: "/gecmis",
         },
         input.acceptedKeys,
       ),

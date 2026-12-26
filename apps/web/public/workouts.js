@@ -28,6 +28,17 @@ window.addEventListener("online", setOffline);
 window.addEventListener("offline", setOffline);
 setOffline();
 
+const MUSCLE_LABELS = {
+  chest: "Göğüs",
+  back: "Sırt",
+  legs: "Bacak",
+  shoulders: "Omuz",
+  arms: "Kol",
+  core: "Karın",
+  full: "Tüm vücut",
+  cardio: "Kardiyo",
+};
+
 const DAY_NAMES = [
   "",
   "Pazartesi",
@@ -76,6 +87,10 @@ function memberQuery(memberId) {
   return memberId ? "?memberId=" + encodeURIComponent(memberId) : "";
 }
 
+function requestedMemberId() {
+  return new URLSearchParams(location.search).get("memberId") || "";
+}
+
 async function fillMemberSelect(select, selected) {
   const { response, data } = await workoutApi("/workouts/members");
   if (!response.ok) return;
@@ -83,10 +98,18 @@ async function fillMemberSelect(select, selected) {
   for (const item of data.items || []) {
     const option = document.createElement("option");
     option.value = item.id;
-    option.textContent = item.displayName || item.id;
+    option.textContent = item.displayName || "Üye";
     select.appendChild(option);
   }
-  if (selected) select.value = selected;
+  const preferred = selected || requestedMemberId();
+  if (preferred) {
+    select.value = preferred;
+    return;
+  }
+  const demo = [...select.options].find(
+    (option) => option.textContent === "Member Demo",
+  );
+  if (demo) select.value = demo.value;
 }
 
 function setProgress(done, total) {
@@ -480,6 +503,15 @@ async function bootCoach() {
 async function bootCoachMember() {
   if (!(await requirePage())) return;
   const memberId = location.pathname.split("/").pop();
+  const suffix = memberId ? "?memberId=" + encodeURIComponent(memberId) : "";
+  const measureLink = qs("link-olcum");
+  const foodLink = qs("link-beslenme");
+  const insightLink = qs("link-analiz");
+  const historyLink = qs("link-gecmis");
+  if (measureLink) measureLink.href = "/olcumler" + suffix;
+  if (foodLink) foodLink.href = "/beslenme" + suffix;
+  if (insightLink) insightLink.href = "/analiz" + suffix;
+  if (historyLink) historyLink.href = "/gecmis" + suffix;
   const catalog = await workoutApi("/exercises?limit=50");
   const plans = await workoutApi("/plans?memberId=" + encodeURIComponent(memberId));
   const select = qs("exercise-id");
@@ -594,7 +626,8 @@ async function bootCatalog() {
     for (const item of data.items) {
       const li = document.createElement("li");
       const label = document.createElement("span");
-      label.textContent = item.name + " · " + item.muscleGroup;
+      label.textContent =
+        item.name + " · " + (MUSCLE_LABELS[item.muscleGroup] || item.muscleGroup);
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "ghost";

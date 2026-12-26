@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
-export const measurementIdSchema = z.uuid();
-export const measurementMemberIdSchema = z.uuid();
+export const measurementIdSchema = idSchema;
+export const measurementMemberIdSchema = idSchema;
 
 export const measurementMetrics = ["weight", "waist"] as const;
 export const measurementBuckets = ["day", "week"] as const;

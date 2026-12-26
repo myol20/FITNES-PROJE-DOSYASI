@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
-export const nutritionIdSchema = z.uuid();
-export const nutritionMemberIdSchema = z.uuid();
+export const nutritionIdSchema = idSchema;
+export const nutritionMemberIdSchema = idSchema;
 
 export const nutritionEnergyUnits = ["kcal", "kj"] as const;
 export const nutritionMassUnits = ["g", "oz"] as const;

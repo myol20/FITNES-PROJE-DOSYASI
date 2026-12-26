@@ -286,10 +286,20 @@ async function boot() {
     for (const member of items) {
       const option = document.createElement("option");
       option.value = member.id;
-      option.textContent = member.displayName || member.id;
+      option.textContent = member.displayName || "Üye";
       select.appendChild(option);
     }
-    state.memberId = items[0] ? items[0].id : "";
+    const requested = new URLSearchParams(location.search).get("memberId");
+    const demo = items.find((item) => item.displayName === "Member Demo");
+    state.memberId =
+      requested && items.some((item) => item.id === requested)
+        ? requested
+        : demo
+          ? demo.id
+          : items[0]
+            ? items[0].id
+            : "";
+    if (state.memberId) select.value = state.memberId;
     select.addEventListener("change", () => {
       state.memberId = select.value;
       state.canWrite = state.me.role === "ADMIN" || state.memberId === state.me.id;

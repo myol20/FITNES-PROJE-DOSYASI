@@ -23,6 +23,11 @@ export const envSchema = z.object({
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(20_000).default(8000),
   AI_DAILY_QUOTA: z.coerce.number().int().min(1).max(200).default(20),
   AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(800).default(400),
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASS: z.string().min(1).optional(),
+  SMTP_FROM: z.string().min(1).optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -41,6 +46,11 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
     "AI_TIMEOUT_MS",
     "AI_DAILY_QUOTA",
     "AI_MAX_OUTPUT_TOKENS",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "SMTP_PASS",
+    "SMTP_FROM",
   ]) {
     if (cleaned[key] === "") {
       delete cleaned[key];

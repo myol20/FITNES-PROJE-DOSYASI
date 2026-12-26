@@ -63,6 +63,21 @@ export type AuthConfig = {
   appOrigin: string;
   argon: ArgonParams;
   secureCookies: boolean;
+  exposeVerifyLinks: boolean;
+  smtpEnabled: boolean;
+  autoVerifyEmail: boolean;
+  relaxedRateLimits: boolean;
+};
+
+const REGISTER_RATE_LIMIT_ERROR =
+  "Çok fazla kayıt denemesi. Lütfen bir süre bekleyip tekrar dene.";
+const LOGIN_RATE_LIMIT_ERROR =
+  "Çok fazla giriş denemesi. Lütfen bir süre bekleyip tekrar dene.";
+
+type RegisterResponse = {
+  message: string;
+  verifyUrl?: string;
+  verified?: boolean;
 };
 
 export type AuthOk<T> = {
@@ -127,9 +142,9 @@ export class AuthService {
   async register(
     input: unknown,
     ip: string,
-  ): Promise<AuthResult<{ message: string }>> {
-    if (!this.limiter.hit(`register:${ip}`, 5, 60 * 60 * 1000)) {
-      return { ok: false, status: 429, error: GENERIC_REGISTER_NOTICE };
+  ): Promise<AuthResult<RegisterResponse>> {
+    if (!this.allowRate(`register:${ip}`, 5, 60 * 60 * 1000)) {
+      return { ok: false, status: 429, error: REGISTER_RATE_LIMIT_ERROR };
     }
     const parsed = registerSchema.safeParse(input);
     if (!parsed.success) {
@@ -156,7 +171,43 @@ export class AuthService {
     const existing = await this.findUserByEmail(parsed.data.email);
     if (existing && !existing.deletedAt) {
       if (!existing.emailVerifiedAt) {
-        await this.issueEmailToken(existing.id, existing.email, "EMAIL_VERIFY");
+        if (this.config.autoVerifyEmail) {
+          await this.markEmailVerified(existing.id);
+          logInfo("register_existing_auto_verified");
+          return {
+            ok: true,
+            status: 200,
+            body: this.verifiedRegisterBody(),
+          };
+        }
+        const verifyUrl = await this.issueEmailToken(
+          existing.id,
+          existing.email,
+          "EMAIL_VERIFY",
+        );
+        logInfo("register_existing");
+        return {
+          ok: true,
+          status: 200,
+          body: this.registerBody(verifyUrl),
+        };
+      }
+      if (this.config.autoVerifyEmail) {
+        await this.db.query(
+          `UPDATE "User"
+           SET "passwordHash" = $2,
+               "failedLoginCount" = 0,
+               "lockedUntil" = NULL,
+               "updatedAt" = CURRENT_TIMESTAMP
+           WHERE "id" = $1`,
+          [existing.id, passwordHash],
+        );
+        logInfo("register_existing_password_reset_dev");
+        return {
+          ok: true,
+          status: 200,
+          body: this.verifiedRegisterBody(),
+        };
       }
       logInfo("register_existing");
       return {
@@ -184,12 +235,79 @@ export class AuthService {
       }
       throw new Error("register_insert_failed");
     }
-    await this.issueEmailToken(id, parsed.data.email, "EMAIL_VERIFY");
+    if (this.config.autoVerifyEmail) {
+      await this.markEmailVerified(id);
+      logInfo("register_created_auto_verified");
+      return {
+        ok: true,
+        status: 201,
+        body: this.verifiedRegisterBody(),
+      };
+    }
+    const verifyUrl = await this.issueEmailToken(
+      id,
+      parsed.data.email,
+      "EMAIL_VERIFY",
+    );
     logInfo("register_created");
     return {
       ok: true,
       status: 201,
-      body: { message: GENERIC_REGISTER_NOTICE },
+      body: this.registerBody(verifyUrl),
+    };
+  }
+
+  async resendVerification(
+    input: unknown,
+    ip: string,
+  ): Promise<AuthResult<RegisterResponse>> {
+    if (!this.allowRate(`resend-verify:${ip}`, 5, 60 * 60 * 1000)) {
+      return { ok: false, status: 429, error: REGISTER_RATE_LIMIT_ERROR };
+    }
+    const parsed = registerSchema.pick({ email: true }).safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Geçerli bir e-posta adresi gir.",
+      };
+    }
+    const user = await this.findUserByEmail(parsed.data.email);
+    if (!user || user.deletedAt) {
+      return {
+        ok: true,
+        status: 200,
+        body: { message: GENERIC_REGISTER_NOTICE },
+      };
+    }
+    if (user.emailVerifiedAt) {
+      return {
+        ok: true,
+        status: 200,
+        body: {
+          message: "E-posta zaten doğrulanmış. Giriş yapabilirsin.",
+          verified: true,
+        },
+      };
+    }
+    if (this.config.autoVerifyEmail) {
+      await this.markEmailVerified(user.id);
+      return {
+        ok: true,
+        status: 200,
+        body: this.verifiedRegisterBody(),
+      };
+    }
+    const verifyUrl = await this.issueEmailToken(
+      user.id,
+      user.email,
+      "EMAIL_VERIFY",
+    );
+    logInfo("verify_resent");
+    return {
+      ok: true,
+      status: 200,
+      body: this.registerBody(verifyUrl),
     };
   }
 
@@ -239,8 +357,8 @@ export class AuthService {
   > {
     const parsed = loginSchema.safeParse(input);
     const emailKey = parsed.success ? parsed.data.email : "invalid";
-    if (!this.limiter.hit(`login:${ip}:${emailKey}`, 8, 15 * 60 * 1000)) {
-      return { ok: false, status: 429, error: GENERIC_LOGIN_ERROR };
+    if (!this.allowRate(`login:${ip}:${emailKey}`, 8, 15 * 60 * 1000)) {
+      return { ok: false, status: 429, error: LOGIN_RATE_LIMIT_ERROR };
     }
     if (!parsed.success) {
       return { ok: false, status: 401, error: GENERIC_LOGIN_ERROR };
@@ -466,7 +584,7 @@ export class AuthService {
     input: unknown,
     ip: string,
   ): Promise<AuthResult<{ message: string }>> {
-    if (!this.limiter.hit(`forgot:${ip}`, 5, 60 * 60 * 1000)) {
+    if (!this.allowRate(`forgot:${ip}`, 5, 60 * 60 * 1000)) {
       return { ok: false, status: 429, error: GENERIC_RESET_NOTICE };
     }
     const parsed = forgotPasswordSchema.safeParse(input);
@@ -696,6 +814,15 @@ export class AuthService {
 
   private async recordFailure(user: UserRow): Promise<void> {
     const next = user.failedLoginCount + 1;
+    if (this.config.relaxedRateLimits) {
+      await this.db.query(
+        `UPDATE "User"
+         SET "failedLoginCount" = $2, "lockedUntil" = NULL, "updatedAt" = CURRENT_TIMESTAMP
+         WHERE "id" = $1`,
+        [user.id, next],
+      );
+      return;
+    }
     if (next >= LOCK_AFTER) {
       await this.db.query(
         `UPDATE "User"
@@ -715,11 +842,47 @@ export class AuthService {
     );
   }
 
+  private allowRate(key: string, limit: number, windowMs: number): boolean {
+    if (this.config.relaxedRateLimits) {
+      return true;
+    }
+    return this.limiter.hit(key, limit, windowMs);
+  }
+
+  private async markEmailVerified(userId: string): Promise<void> {
+    await this.db.query(
+      `UPDATE "User"
+       SET "emailVerifiedAt" = CURRENT_TIMESTAMP, "updatedAt" = CURRENT_TIMESTAMP
+       WHERE "id" = $1`,
+      [userId],
+    );
+  }
+
+  private verifiedRegisterBody(): RegisterResponse {
+    return {
+      message: "Kayıt tamamlandı. Şimdi giriş yapabilirsin.",
+      verified: true,
+    };
+  }
+
+  private registerBody(verifyUrl: string): RegisterResponse {
+    if (!this.config.exposeVerifyLinks) {
+      return { message: GENERIC_REGISTER_NOTICE };
+    }
+    const smtpHint = this.config.smtpEnabled
+      ? " Doğrulama e-postası gönderildi; gelen kutusu ve spam klasörünü kontrol et."
+      : "";
+    return {
+      message: `Kayıt alındı.${smtpHint} Aşağıdaki bağlantıyla da doğrulayabilirsin.`,
+      verifyUrl,
+    };
+  }
+
   private async issueEmailToken(
     userId: string,
     email: string,
     purpose: "EMAIL_VERIFY" | "PASSWORD_RESET",
-  ): Promise<void> {
+  ): Promise<string> {
     await this.db.query(
       `UPDATE "AuthToken"
        SET "usedAt" = CURRENT_TIMESTAMP
@@ -751,6 +914,7 @@ export class AuthService {
       subject,
       text: `Bağlantı: ${link}\nBu bağlantı tek kullanımlıktır.`,
     });
+    return link;
   }
 
   private async consumeAuthToken(

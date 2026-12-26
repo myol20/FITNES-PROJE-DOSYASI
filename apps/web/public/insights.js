@@ -189,6 +189,12 @@ async function loadMembers() {
     option.textContent = item.displayName || "Üye";
     select.append(option);
   }
+  const requested = new URLSearchParams(location.search).get("memberId");
+  const demo = [...select.options].find(
+    (option) => option.textContent === "Member Demo",
+  );
+  if (requested) select.value = requested;
+  else if (demo) select.value = demo.value;
   box.hidden = (result.data.items || []).length === 0;
   state.memberId = select.value || "";
   select.addEventListener("change", () => {

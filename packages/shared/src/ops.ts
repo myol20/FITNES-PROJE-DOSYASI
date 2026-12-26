@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
 export const feedbackCategories = [
   "bug",
@@ -58,7 +59,7 @@ export const incidentUpdateSchema = z.object({
   status: z.enum(incidentStatuses),
 });
 
-export const opsIdSchema = z.uuid();
+export const opsIdSchema = idSchema;
 
 export type FeedbackCategory = (typeof feedbackCategories)[number];
 export type FeedbackPriority = (typeof feedbackPriorities)[number];

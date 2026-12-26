@@ -1,6 +1,6 @@
 # Bilinen sınırlamalar
 
-- Doğrulama ve sıfırlama postası SMTP yerine `.mail-outbox/` dosyasına yazılır.
+- SMTP yapılandırılmadığında doğrulama postası yalnızca `.mail-outbox/` dosyasına yazılır; geliştirmede kayıt yanıtında doğrulama bağlantısı da gösterilir. `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` tanımlanınca gerçek e-posta gönderilir.
 - Next.js henüz yok; arayüz `apps/web/public` statik sayfalardır.
 - Ödeme ve mağaza kapsam dışıdır.
 - AI koç varsayılanı `mock`; gerçek model için sunucuda `AI_API_KEY` gerekir.

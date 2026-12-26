@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
-export const aiMemberIdSchema = z.uuid();
+export const aiMemberIdSchema = idSchema;
 
 export const AI_DISCLAIMER =
   "Bu yanıt tıbbi, hukuki veya finansal tavsiye değildir. Sağlık kararları için bir uzmana danış.";

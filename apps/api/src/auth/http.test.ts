@@ -84,6 +84,49 @@ describe("auth http", () => {
     });
   });
 
+  it("kayıt yanıtında geliştirmede doğrulama bağlantısı döner", async () => {
+    await withServer(async (base) => {
+      const registered = await request(base, "/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "baglanti@example.test",
+          password: "GucluParola1",
+        }),
+      });
+      assert.equal(registered.status, 201);
+      assert.equal(typeof registered.body.verifyUrl, "string");
+      assert.equal(
+        String(registered.body.verifyUrl).includes("/dogrula?token="),
+        true,
+      );
+    });
+  });
+
+  it("doğrulanmamış hesap girişte 403 ve yeniden gönderim bağlantısı üretir", async () => {
+    await withServer(async (base) => {
+      const email = "dogrulanmamis@example.test";
+      await request(base, "/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password: "GucluParola1" }),
+      });
+      const login = await request(base, "/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password: "GucluParola1" }),
+      });
+      assert.equal(login.status, 403);
+      const resent = await request(base, "/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      assert.equal(resent.status, 200);
+      assert.equal(typeof resent.body.verifyUrl, "string");
+    });
+  });
+
   it("kayıt, doğrulama, giriş, yenileme ve çıkışı tamamlar", async () => {
     await withServer(async (base, mailer) => {
       await registerAndVerify(base, mailer, "uye@example.test");

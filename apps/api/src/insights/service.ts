@@ -293,6 +293,28 @@ export class InsightService {
        LIMIT $3`,
       [memberId, since, SESSION_LIMIT],
     );
+    const trainedRows = await this.db.query<{ muscleGroup: string }>(
+      `SELECT DISTINCT e."muscleGroup" AS "muscleGroup"
+       FROM "SessionSet" s
+       JOIN "WorkoutSession" w ON w."id" = s."sessionId"
+       JOIN "Exercise" e ON e."id" = s."exerciseId"
+       WHERE w."memberId" = $1
+         AND w."finishedAt" IS NOT NULL
+         AND w."finishedAt" >= $2::timestamptz
+         AND e."deletedAt" IS NULL`,
+      [memberId, since],
+    );
+    const catalogRows = await this.db.query<{
+      name: string;
+      muscleGroup: string;
+      equipment: string;
+    }>(
+      `SELECT "name", "muscleGroup", "equipment"
+       FROM "Exercise"
+       WHERE "deletedAt" IS NULL
+       ORDER BY "name" ASC, "id" ASC
+       LIMIT 50`,
+    );
     const plan = await this.db.query<{ id: string }>(
       `SELECT "id" FROM "WorkoutPlan"
        WHERE "memberId" = $1 AND "deletedAt" IS NULL
@@ -360,6 +382,8 @@ export class InsightService {
       acceptedKeys: feedback
         .filter((row) => row.decision === "accepted")
         .map((row) => row.insightKey),
+      trainedMuscleGroups: trainedRows.map((row) => row.muscleGroup),
+      catalog: catalogRows,
     });
   }
 
@@ -369,6 +393,7 @@ export class InsightService {
       lastMeasurement: Date | string | null;
       sessionCount: unknown;
       lastSession: Date | string | null;
+      setCount: unknown;
       feedbackCount: unknown;
       lastFeedback: Date | string | null;
       preferenceAt: Date | string | null;
@@ -379,6 +404,7 @@ export class InsightService {
          (SELECT MAX("recordedAt") FROM "Measurement" WHERE "memberId" = $1) AS "lastMeasurement",
          (SELECT COUNT(*) FROM "WorkoutSession" WHERE "memberId" = $1) AS "sessionCount",
          (SELECT MAX("startedAt") FROM "WorkoutSession" WHERE "memberId" = $1) AS "lastSession",
+         (SELECT COUNT(*) FROM "SessionSet" s JOIN "WorkoutSession" w ON w."id" = s."sessionId" WHERE w."memberId" = $1) AS "setCount",
          (SELECT COUNT(*) FROM "InsightFeedback" WHERE "memberId" = $1) AS "feedbackCount",
          (SELECT MAX("createdAt") FROM "InsightFeedback" WHERE "memberId" = $1) AS "lastFeedback",
          (SELECT "updatedAt" FROM "InsightPreference" WHERE "memberId" = $1) AS "preferenceAt",
@@ -391,6 +417,7 @@ export class InsightService {
       row?.lastMeasurement ? toIso(row.lastMeasurement) : "",
       String(row?.sessionCount ?? 0),
       row?.lastSession ? toIso(row.lastSession) : "",
+      String(row?.setCount ?? 0),
       String(row?.feedbackCount ?? 0),
       row?.lastFeedback ? toIso(row.lastFeedback) : "",
       row?.preferenceAt ? toIso(row.preferenceAt) : "",

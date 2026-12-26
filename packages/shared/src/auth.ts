@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
 export const roles = ["ADMIN", "COACH", "MEMBER"] as const;
 export type Role = (typeof roles)[number];
@@ -55,7 +56,7 @@ export const resetPasswordSchema = z.object({
   password: passwordSchema,
 });
 
-export const sessionIdSchema = z.uuid();
+export const sessionIdSchema = idSchema;
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

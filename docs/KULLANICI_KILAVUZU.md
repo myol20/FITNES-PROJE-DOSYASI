@@ -8,7 +8,7 @@ Mobil tarayıcıda aç. Ana adres `/giris`.
 2. `/bugun` bugünün planını gösterir; seansı başlat, set kaydet, bitir.
 3. `/olcumler` kilo ve bel kaydı; grafik için en az birkaç gün veri gerekir.
 4. `/beslenme` günlük öğün, su ve hedef.
-5. `/analiz` kural tabanlı özet; tıbbi tavsiye değildir.
+5. `/analiz` kural tabanlı özet: ölçüm eğilimi, seans sıklığı ve eksik kas gruplarına göre katalog önerisi. Tıbbi tavsiye değildir.
 6. `/koc` kısa soru sorar; kota dolunca yedek yanıt gelir.
 7. `/akis` varsayılan olarak özeldir. Antrenör veya üyelerle paylaşmak için profilde rıza gerekir.
 8. `/profil` görünüm ve saat dilimi; `/oturumlar` cihaz çıkışı.

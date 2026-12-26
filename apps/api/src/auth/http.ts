@@ -257,6 +257,17 @@ export async function handleApi(
       applyResult(res, await ctx.auth.verifyEmail(await readJson(req)), ctx);
       return true;
     }
+    if (req.method === "POST" && url.pathname === "/auth/resend-verification") {
+      applyResult(
+        res,
+        await ctx.auth.resendVerification(
+          await readJson(req),
+          clientIp(req, ctx.trustProxy),
+        ),
+        ctx,
+      );
+      return true;
+    }
     if (req.method === "POST" && url.pathname === "/auth/login") {
       applyResult(
         res,

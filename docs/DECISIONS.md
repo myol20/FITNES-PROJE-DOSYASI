@@ -44,6 +44,6 @@
 | 2026-12-20 | Seans bitirme RETURNING | Çift bitirmede ikinci istek 409; aktivite kancası bir kez. |
 | 2026-12-20 | Üretim TLS Caddy'de | Let's Encrypt otomatik yenilenir; uygulama iç ağda kalır. Yalnız 80/443 açık. |
 | 2026-12-20 | Migration defteri + yedek | `SchemaMigration` tekrar uygulamayı keser; `db:migrate` önce şifreli yedek alır. |
-| 2026-12-20 | Posta hâlâ outbox | SMTP faz 13 kapsamında zorunlu değil; sınırlama olarak yazıldı. |
+| 2026-12-21 | SMTP env ile gerçek posta | Geliştirmede `SMTP_*` doluysa Gmail vb. üzerinden gönderim; aksi halde outbox + ekranda bağlantı. Üretimde SMTP zorunlu. |
 | 2026-12-20 | Bakım izole yedek kontrolü | Canlı DB üzerine restore edilmez; PGlite doğrular, sonuç BackupCheck'e yazılır. |
 | 2026-12-20 | Geri bildirim önceliği kuralı | bug p1, ux/performance p2, other p3; yönetici değiştirebilir. |

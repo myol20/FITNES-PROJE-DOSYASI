@@ -20,7 +20,8 @@ import { OpsMetrics } from "./ops/metrics.ts";
 import { OpsService } from "./ops/service.ts";
 import { SocialService } from "./social/service.ts";
 import { WorkoutService } from "./workouts/service.ts";
-import { MemoryMailer, OutboxMailer, type Mailer } from "./auth/mailer.ts";
+import { createMailer, smtpConfigured } from "./auth/create-mailer.ts";
+import { MemoryMailer, type Mailer } from "./auth/mailer.ts";
 import { PROD_ARGON, TEST_ARGON, type ArgonParams } from "./auth/password.ts";
 import { RateLimiter } from "./auth/rate-limit.ts";
 import { AuthService } from "./auth/service.ts";
@@ -70,20 +71,22 @@ export async function createApp(options?: {
   if (options?.seed ?? (!options?.db && !env.DATABASE_URL)) {
     await applySeed(db);
   }
-  const mailer =
-    options?.mailer ??
-    (env.NODE_ENV === "test"
-      ? new MemoryMailer()
-      : new OutboxMailer(".mail-outbox"));
+  const mailer = options?.mailer ?? createMailer(env);
   const accessSecret =
     options?.accessSecret ?? env.JWT_ACCESS_SECRET ?? "t".repeat(32);
   const argon =
     options?.argon ?? (env.NODE_ENV === "test" ? TEST_ARGON : PROD_ARGON);
+  const localDevRuntime =
+    env.NODE_ENV === "development" && options?.mailer == null;
   const auth = new AuthService(db, mailer, new RateLimiter(), {
     accessSecret,
     appOrigin: env.APP_ORIGIN,
     argon,
     secureCookies: env.NODE_ENV === "production",
+    exposeVerifyLinks: env.NODE_ENV !== "production",
+    smtpEnabled: smtpConfigured(env),
+    autoVerifyEmail: localDevRuntime && !smtpConfigured(env),
+    relaxedRateLimits: localDevRuntime,
   });
   const admin = new AdminService(db, auth, argon);
   const crypto = loadFieldCrypto({

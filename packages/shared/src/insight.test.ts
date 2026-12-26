@@ -189,6 +189,35 @@ describe("içgörü kural motoru", () => {
     );
   });
 
+  it("eksik kas grupları için katalogdan öneri üretir", () => {
+    const report = buildInsightReport(
+      baseInput({
+        sessions: [
+          { startedAt: daysAgo(10), finishedAt: daysAgo(10) },
+          { startedAt: daysAgo(3), finishedAt: daysAgo(3) },
+        ],
+        trainedMuscleGroups: ["chest", "legs"],
+        catalog: [
+          { name: "Barbell row", muscleGroup: "back", equipment: "barbell" },
+          {
+            name: "Overhead press",
+            muscleGroup: "shoulders",
+            equipment: "barbell",
+          },
+          { name: "Plank", muscleGroup: "core", equipment: "bodyweight" },
+          { name: "Curl", muscleGroup: "arms", equipment: "dumbbell" },
+        ],
+      }),
+    );
+    const muscle = report.cards.find(
+      (item) => item.key === "rec-muscle-balance",
+    );
+    assert.equal(muscle?.status, "ready");
+    assert.equal(muscle?.summary.includes("sırt"), true);
+    assert.equal(muscle?.summary.includes("Barbell row"), true);
+    assert.equal(muscle?.summary.includes("teşhis"), false);
+  });
+
   it("tıbbi kesin tavsiye üretmez", () => {
     const report = buildInsightReport(
       baseInput({

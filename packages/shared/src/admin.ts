@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { emailSchema, passwordSchema, roles } from "./auth.ts";
+import { idSchema } from "./id.ts";
 
-export const userIdSchema = z.uuid();
-export const assignmentIdSchema = z.uuid();
+export const userIdSchema = idSchema;
+export const assignmentIdSchema = idSchema;
 
 export const adminUserStatus = ["active", "closed", "all"] as const;
 export const adminUserSort = ["createdAt", "email", "displayName"] as const;

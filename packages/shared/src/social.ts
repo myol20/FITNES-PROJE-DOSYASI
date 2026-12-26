@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { idSchema } from "./id.ts";
 
-export const socialIdSchema = z.uuid();
-export const socialUserIdSchema = z.uuid();
+export const socialIdSchema = idSchema;
+export const socialUserIdSchema = idSchema;
 
 export const socialVisibilities = ["private", "coach", "members"] as const;
 export const socialPostKinds = ["note", "session", "badge"] as const;
