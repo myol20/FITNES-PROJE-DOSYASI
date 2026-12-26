@@ -7,10 +7,13 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -19,6 +22,61 @@ jobs:
       - run: npm run check
       - run: npm audit --audit-level=high
       - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          SCAN_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          curl -sSfL \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz" \
+            | tar -xz gitleaks
+          chmod +x gitleaks
+
+          scan() {
+            if [ "$#" -eq 0 ]; then
+              ./gitleaks detect --redact --no-banner --source . --config .gitleaks.toml
+            else
+              ./gitleaks detect --redact --no-banner --source . \
+                --config .gitleaks.toml --log-opts="$1"
+            fi
+          }
+
+          commit_exists() {
+            git cat-file -e "${1}^{commit}" 2>/dev/null
+          }
+
+          # caret (^) kullanma: kok commitin ebeveyni yoktur ve
+          # gitleaks-action bu yuzden '...^..HEAD' araliginda kirilir.
+          scan_range() {
+            local from="$1"
+            local to="$2"
+            if [ -z "$from" ] || [ -z "$to" ]; then
+              scan
+              return
+            fi
+            if [ "$from" = "0000000000000000000000000000000000000000" ]; then
+              scan
+              return
+            fi
+            if ! commit_exists "$from" || ! commit_exists "$to"; then
+              scan
+              return
+            fi
+            if git rev-list -n 1 "${from}..${to}" >/dev/null 2>&1; then
+              scan "${from}..${to}"
+            else
+              scan
+            fi
+          }
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags origin "$BASE_REF"
+            scan_range "origin/${BASE_REF}" "$SCAN_HEAD"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            scan_range "$PUSH_BEFORE" "$SCAN_HEAD"
+          else
+            scan
+          fi

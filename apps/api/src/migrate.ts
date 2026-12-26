@@ -74,7 +74,13 @@ export async function applyMigrations(db: Db): Promise<void> {
 }
 
 export async function applySeed(db: Db): Promise<void> {
-  const seed = readFileSync("apps/api/prisma/seed.sql", "utf8");
-  await db.exec(seed);
+  const existing = await db.query<{ id: string }>(
+    `SELECT "id" FROM "User" WHERE "id" = $1`,
+    ["11111111-1111-1111-1111-111111111111"],
+  );
+  if (existing.length === 0) {
+    const seed = readFileSync("apps/api/prisma/seed.sql", "utf8");
+    await db.exec(seed);
+  }
   await applyDemoLoginHashes(db);
 }
