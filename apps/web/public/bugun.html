@@ -12,7 +12,20 @@
       <div id="offline-banner" class="banner" hidden>Bağlantı yok. Plan yenilenemedi.</div>
       <p class="muted">Fitnes</p>
       <h1>Bugün</h1>
-      <p id="today-day" class="muted"></p>
+      <section class="card today-hero" aria-labelledby="today-day">
+        <p id="today-day" class="today-day-name"></p>
+        <p id="today-summary" class="muted"></p>
+        <div class="today-barbell" aria-hidden="true">
+          <span class="today-barbell-sleeve"></span>
+          <span class="today-barbell-plate today-barbell-plate-lg"></span>
+          <span class="today-barbell-plate today-barbell-plate-md"></span>
+          <span class="today-barbell-bar"></span>
+          <span class="today-barbell-plate today-barbell-plate-md"></span>
+          <span class="today-barbell-plate today-barbell-plate-lg"></span>
+          <span class="today-barbell-sleeve"></span>
+        </div>
+        <button id="start-session" class="primary" type="button" hidden>Seansı başlat</button>
+      </section>
       <section id="member-box" class="card" hidden>
         <label for="member-id">Üye</label>
         <select id="member-id"></select>
@@ -21,14 +34,15 @@
       <p id="today-empty" class="muted" hidden></p>
       <p id="today-error" class="error" hidden></p>
       <button id="today-retry" class="ghost" type="button" hidden>Tekrar dene</button>
-      <ul id="today-list" class="session-list card" hidden></ul>
-      <button id="start-session" class="primary" type="button" hidden>Seansı başlat</button>
-      <p><a href="/gecmis">Geçmiş ve rekorlar</a></p>
-      <p><a href="/beslenme">Beslenme kaydı</a></p>
-      <p><a href="/analiz">Analiz ve öneriler</a></p>
-      <p><a href="/koc">Koç</a></p>
-      <p><a href="/akis">Akış ve rozetler</a></p>
-      <p><a href="/bildirimler">Bildirimler</a></p>
+      <ul id="today-list" class="today-exercises" hidden></ul>
+      <nav class="today-shortcuts" aria-label="Kısayollar">
+        <a href="/gecmis">Geçmiş ve rekorlar</a>
+        <a href="/beslenme">Beslenme kaydı</a>
+        <a href="/analiz">Analiz ve öneriler</a>
+        <a href="/koc">Koç</a>
+        <a href="/akis">Akış ve rozetler</a>
+        <a href="/bildirimler">Bildirimler</a>
+      </nav>
       <nav class="bottom-nav" aria-label="Ana">
         <a href="/bugun">Bugün</a>
         <a href="/plan">Plan</a>

@@ -150,7 +150,18 @@ async function loadToday(memberId) {
     qs("today-retry").hidden = false;
     return;
   }
-  qs("today-day").textContent = DAY_NAMES[data.dayOfWeek] || "";
+  const dayName = DAY_NAMES[data.dayOfWeek] || "Bugün";
+  qs("today-day").textContent = dayName;
+  const summary = qs("today-summary");
+  if (summary) {
+    if (!data.plan) {
+      summary.textContent = "Plan henüz yok";
+    } else if (!data.items.length) {
+      summary.textContent = "Dinlenme günü";
+    } else {
+      summary.textContent = data.items.length + " hareket";
+    }
+  }
   const list = qs("today-list");
   list.replaceChildren();
   if (!data.plan) {
@@ -168,9 +179,10 @@ async function loadToday(memberId) {
   }
   for (const item of data.items) {
     const li = document.createElement("li");
-    const name = document.createElement("span");
+    li.className = "card today-exercise";
+    const name = document.createElement("h2");
     name.textContent = item.exerciseName;
-    const meta = document.createElement("span");
+    const meta = document.createElement("p");
     meta.className = "muted";
     meta.textContent = item.targetSets + " × " + item.targetReps;
     li.appendChild(name);

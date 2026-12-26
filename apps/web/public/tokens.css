@@ -360,6 +360,97 @@ textarea {
   flex-wrap: wrap;
 }
 
+body[data-page="today"] .today-hero {
+  margin-bottom: var(--space-4);
+}
+
+body[data-page="today"] .today-day-name {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 700;
+  margin: 0 0 var(--space-2);
+}
+
+body[data-page="today"] .today-hero .primary {
+  margin-top: var(--space-4);
+}
+
+body[data-page="today"] .today-barbell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 72px;
+  margin: var(--space-4) 0 0;
+}
+
+body[data-page="today"] .today-barbell-sleeve,
+body[data-page="today"] .today-barbell-bar {
+  display: block;
+  height: 8px;
+  background: var(--muted);
+  border-radius: 4px;
+}
+
+body[data-page="today"] .today-barbell-sleeve {
+  width: 28px;
+}
+
+body[data-page="today"] .today-barbell-bar {
+  width: 88px;
+}
+
+body[data-page="today"] .today-barbell-plate {
+  display: block;
+  width: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+body[data-page="today"] .today-barbell-plate-lg {
+  height: 56px;
+}
+
+body[data-page="today"] .today-barbell-plate-md {
+  height: 40px;
+}
+
+body[data-page="today"] .today-exercises {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+body[data-page="today"] .today-exercise + .today-exercise {
+  margin-top: var(--space-3);
+}
+
+body[data-page="today"] .today-exercise h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+body[data-page="today"] .today-exercise .muted {
+  margin: 0;
+}
+
+body[data-page="today"] .today-shortcuts {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+body[data-page="today"] .today-shortcuts a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
 @media (max-width: 720px) {
   .user-table thead {
     display: none;
