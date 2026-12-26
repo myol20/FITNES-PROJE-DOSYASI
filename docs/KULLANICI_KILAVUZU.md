@@ -16,7 +16,7 @@ Mobil tarayıcıda aç. Ana adres `/giris`.
 
 ## Antrenör
 
-`/antrenor` atanan üyeleri listeler. Üye satırından plan, ölçüm, beslenme ve analiz okunur. Üye verisi yazılmaz.
+Girişten sonra `/antrenor` açılır. Panelde yeni üye eklenir, mevcut üyeler ve antrenmanda olanlar görünür. Üye satırından plan, ölçüm, beslenme ve analiz okunur. Üye verisi yazılmaz.
 
 ## Yönetici
 

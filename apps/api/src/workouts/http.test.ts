@@ -351,4 +351,83 @@ describe("workout http", () => {
       assert.equal(coachSet.status, 403);
     });
   });
+
+  it("antrenör üye ekler, listeler ve üye oluşturmayı reddeder", async () => {
+    await withServer(async (base, mailer, db) => {
+      await registerAndVerify(base, mailer, "coach@example.test");
+      await registerAndVerify(base, mailer, "uye@example.test");
+      await makeRole(db, "coach@example.test", "COACH");
+      const coachToken = await login(base, "coach@example.test");
+      const memberToken = await login(base, "uye@example.test");
+
+      const denied = await request(base, "/workouts/members", {
+        method: "POST",
+        headers: authHeader(memberToken),
+        body: JSON.stringify({
+          email: "kacak@example.test",
+          password: "GucluParola1",
+          displayName: "Kaçak",
+        }),
+      });
+      assert.equal(denied.status, 403);
+
+      const created = await request(base, "/workouts/members", {
+        method: "POST",
+        headers: authHeader(coachToken),
+        body: JSON.stringify({
+          email: "yeniuye@example.test",
+          password: "GucluParola1",
+          displayName: "Yeni Üye",
+        }),
+      });
+      assert.equal(created.status, 201);
+      assert.equal(created.body.displayName, "Yeni Üye");
+      const newId = String(created.body.id);
+
+      const listed = await request(base, "/workouts/members", {
+        headers: { Authorization: `Bearer ${coachToken}` },
+      });
+      assert.equal(listed.status, 200);
+      const items = listed.body.items as Array<{
+        id: string;
+        displayName: string | null;
+        activeSessionId: string | null;
+      }>;
+      assert.equal(
+        items.some(
+          (item) => item.id === newId && item.displayName === "Yeni Üye",
+        ),
+        true,
+      );
+
+      const newToken = await login(base, "yeniuye@example.test");
+      const started = await request(base, "/sessions", {
+        method: "POST",
+        headers: authHeader(newToken),
+        body: JSON.stringify({}),
+      });
+      assert.equal(started.status, 201);
+
+      const afterStart = await request(base, "/workouts/members", {
+        headers: { Authorization: `Bearer ${coachToken}` },
+      });
+      const active = (
+        afterStart.body.items as Array<{
+          id: string;
+          activeSessionId: string | null;
+        }>
+      ).find((item) => item.id === newId);
+      assert.equal(active?.activeSessionId, String(started.body.id));
+
+      const duplicate = await request(base, "/workouts/members", {
+        method: "POST",
+        headers: authHeader(coachToken),
+        body: JSON.stringify({
+          email: "yeniuye@example.test",
+          password: "GucluParola1",
+        }),
+      });
+      assert.equal(duplicate.status, 409);
+    });
+  });
 });

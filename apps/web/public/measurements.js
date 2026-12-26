@@ -56,6 +56,17 @@ function localInputValue(iso) {
   );
 }
 
+function localDateValue(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return (
+    date.getFullYear() +
+    "-" +
+    pad(date.getMonth() + 1) +
+    "-" +
+    pad(date.getDate())
+  );
+}
+
 function formatWhen(iso) {
   return new Date(iso).toLocaleString("tr-TR", {
     dateStyle: "medium",
@@ -63,51 +74,170 @@ function formatWhen(iso) {
   });
 }
 
-function drawChart(points, metric) {
+function formatDay(iso) {
+  return new Date(iso).toLocaleDateString("tr-TR", { dateStyle: "medium" });
+}
+
+function bodyFatLabel(item) {
+  const value =
+    item.bodyFat ?? item.bodyFatPct ?? item.fatPct ?? item.fatRatio ?? null;
+  if (value == null || value === "") return "-";
+  return String(value);
+}
+
+function metricValue(item, metric) {
+  return metric === "waist" ? item.waistCm : item.weightKg;
+}
+
+function toChartPoints(items, metric) {
+  return items
+    .map((item) => {
+      const value = metricValue(item, metric);
+      if (value == null) return null;
+      return {
+        id: item.id,
+        recordedAt: item.recordedAt,
+        time: new Date(item.recordedAt).getTime(),
+        value: Number(value),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.time - b.time || a.id.localeCompare(b.id));
+}
+
+function movingAverage7(points) {
+  const dayMs = 86_400_000;
+  return points.map((point) => {
+    const start = point.time - 6 * dayMs;
+    const window = points.filter(
+      (item) => item.time >= start && item.time <= point.time,
+    );
+    const sum = window.reduce((total, item) => total + item.value, 0);
+    return {
+      time: point.time,
+      value: Math.round((sum / window.length) * 100) / 100,
+    };
+  });
+}
+
+function svgEl(name, attrs) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, value] of Object.entries(attrs)) {
+    node.setAttribute(key, String(value));
+  }
+  return node;
+}
+
+function drawChart(points, averages, metric) {
   const svg = qs("chart");
   svg.replaceChildren();
+  const note = qs("ma-note");
   if (!points.length) {
     svg.hidden = true;
     qs("chart-empty").hidden = false;
+    note.hidden = true;
     return;
   }
   qs("chart-empty").hidden = true;
   svg.hidden = false;
-  const values = points.map((point) => Number(point.value));
+  const width = 640;
+  const height = 260;
+  const left = 44;
+  const right = 18;
+  const top = 18;
+  const bottom = 36;
+  const values = points
+    .map((point) => point.value)
+    .concat(averages.map((point) => point.value));
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
-  const coords = points.map((point, index) => {
-    const x = points.length === 1 ? 160 : 16 + (index * 288) / (points.length - 1);
-    const y = 140 - ((Number(point.value) - min) / span) * 112;
-    return { x, y, point };
-  });
-  const ns = "http://www.w3.org/2000/svg";
-  if (coords.length > 1) {
-    const line = document.createElementNS(ns, "polyline");
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "currentColor");
-    line.setAttribute("stroke-width", "3");
-    line.setAttribute(
-      "points",
-      coords.map((item) => item.x + "," + item.y).join(" "),
+  const tMin = points[0].time;
+  const tMax = points[points.length - 1].time;
+  const xOf = (time) =>
+    tMax === tMin
+      ? (left + width - right) / 2
+      : left + ((time - tMin) / (tMax - tMin)) * (width - left - right);
+  const yOf = (value) =>
+    top + (1 - (value - min) / span) * (height - top - bottom);
+
+  svg.appendChild(
+    svgEl("line", {
+      x1: left,
+      y1: height - bottom,
+      x2: width - right,
+      y2: height - bottom,
+      stroke: "#1d334c",
+      "stroke-width": 1,
+    }),
+  );
+  svg.appendChild(
+    svgEl("text", {
+      x: 8,
+      y: top + 4,
+      fill: "#8ea0b8",
+      "font-size": 11,
+    }),
+  ).textContent = String(max);
+  svg.appendChild(
+    svgEl("text", {
+      x: 8,
+      y: height - bottom,
+      fill: "#8ea0b8",
+      "font-size": 11,
+    }),
+  ).textContent = String(min);
+
+  const actualLine = points
+    .map((point) => xOf(point.time) + "," + yOf(point.value))
+    .join(" ");
+  const averageLine = averages
+    .map((point) => xOf(point.time) + "," + yOf(point.value))
+    .join(" ");
+  if (points.length > 1) {
+    svg.appendChild(
+      svgEl("polyline", {
+        fill: "none",
+        stroke: "#2ee6c5",
+        "stroke-width": 3,
+        points: actualLine,
+      }),
     );
-    svg.appendChild(line);
+    svg.appendChild(
+      svgEl("polyline", {
+        fill: "none",
+        stroke: "#7aa2ff",
+        "stroke-width": 2,
+        "stroke-dasharray": "6 5",
+        points: averageLine,
+      }),
+    );
   }
-  for (const item of coords) {
-    const dot = document.createElementNS(ns, "circle");
-    dot.setAttribute("cx", String(item.x));
-    dot.setAttribute("cy", String(item.y));
-    dot.setAttribute("r", "4");
-    svg.appendChild(dot);
+  for (const point of points) {
+    svg.appendChild(
+      svgEl("circle", {
+        cx: xOf(point.time),
+        cy: yOf(point.value),
+        r: 4,
+        fill: "#2ee6c5",
+      }),
+    );
   }
   svg.setAttribute(
     "aria-label",
     (metric === "waist" ? "Bel" : "Kilo") +
       " grafiği, " +
       points.length +
-      " nokta",
+      " gerçek ölçüm ve 7 günlük ortalama",
   );
+
+  const same = averages.every(
+    (point, index) => point.value === points[index].value,
+  );
+  note.hidden = false;
+  note.textContent = same
+    ? "Bu aralıkta 7 günlük ortalama, ölçümlerle aynı çıkıyor. Haftada bir kayıtta pencerede tek değer kalır."
+    : "Kesikli çizgi, her ölçüm günündeki son 7 günün ortalamasıdır.";
 }
 
 const state = {
@@ -116,6 +246,8 @@ const state = {
   cursor: null,
   canWrite: false,
   pendingDelete: null,
+  chartItems: [],
+  listItems: [],
 };
 
 function queryString(extra) {
@@ -157,7 +289,9 @@ function renderLatest(items) {
   qs("latest-value").textContent = latest.weightKg + " kg";
   qs("latest-meta").textContent =
     formatWhen(latest.recordedAt) +
-    (latest.waistCm ? " · bel " + latest.waistCm + " cm" : "");
+    (latest.waistCm ? " · bel " + latest.waistCm + " cm" : "") +
+    " · yağ " +
+    bodyFatLabel(latest);
 }
 
 function renderRows(items, append) {
@@ -166,12 +300,19 @@ function renderRows(items, append) {
   for (const item of items) {
     const row = document.createElement("li");
     const text = document.createElement("span");
-    text.textContent =
+    text.className = "measure-record";
+    const day = document.createElement("strong");
+    day.textContent = formatDay(item.recordedAt);
+    const meta = document.createElement("span");
+    meta.className = "muted";
+    meta.textContent =
       item.weightKg +
-      " kg" +
-      (item.waistCm ? " · " + item.waistCm + " cm" : "") +
-      " · " +
-      formatWhen(item.recordedAt);
+      " kg · bel " +
+      (item.waistCm == null ? "-" : item.waistCm + " cm") +
+      " · yağ " +
+      bodyFatLabel(item);
+    text.appendChild(day);
+    text.appendChild(meta);
     row.appendChild(text);
     if (state.canWrite) {
       const actions = document.createElement("span");
@@ -200,6 +341,7 @@ function startEdit(item) {
   qs("recordedAt").value = localInputValue(item.recordedAt);
   qs("form-title").textContent = "Ölçümü düzenle";
   qs("cancel-edit").hidden = false;
+  qs("write-box").hidden = false;
   qs("weightKg").focus();
 }
 
@@ -217,6 +359,34 @@ async function confirmDelete(id) {
   dialog.showModal();
 }
 
+function applyDefaultRange() {
+  if (qs("from").value || qs("to").value) return;
+  const to = new Date();
+  const from = new Date();
+  from.setDate(from.getDate() - 84);
+  qs("from").value = localDateValue(from);
+  qs("to").value = localDateValue(to);
+}
+
+async function loadChartRecords() {
+  const items = [];
+  let cursor = null;
+  for (let page = 0; page < 20; page += 1) {
+    const extra = { limit: "50" };
+    if (cursor) extra.cursor = cursor;
+    const { response, data } = await measureApi(
+      "/measurements" + queryString(extra),
+    );
+    if (!response.ok) {
+      return { ok: false, error: data.error || "Grafik kayıtları yüklenemedi." };
+    }
+    items.push.apply(items, data.items || []);
+    if (!data.nextCursor) break;
+    cursor = data.nextCursor;
+  }
+  return { ok: true, items };
+}
+
 async function loadChart() {
   qs("chart-loading").hidden = false;
   const metric = qs("metric").value;
@@ -224,15 +394,36 @@ async function loadChart() {
   const { response, data } = await measureApi(
     "/measurements/chart" + queryString(extra),
   );
-  qs("chart-loading").hidden = true;
   if (!response.ok) {
+    qs("chart-loading").hidden = true;
     qs("chart").hidden = true;
     qs("chart-empty").hidden = false;
     qs("chart-empty").textContent = data.error || "Grafik yüklenemedi.";
+    qs("ma-note").hidden = true;
     return;
   }
+  const records = await loadChartRecords();
+  qs("chart-loading").hidden = true;
   qs("chart-empty").textContent = "Bu aralıkta grafik için kayıt yok.";
-  drawChart(data.points || [], metric);
+  if (!records.ok) {
+    qs("chart").hidden = true;
+    qs("chart-empty").hidden = false;
+    qs("chart-empty").textContent = records.error;
+    qs("ma-note").hidden = true;
+    return;
+  }
+  state.chartItems = records.items;
+  const title = qs("chart-title");
+  title.textContent =
+    metric === "waist"
+      ? "Bel Trendi ve 7 Günlük Hareketli Ortalama"
+      : "Kilo Trendi ve 7 Günlük Hareketli Ortalama";
+  const points = toChartPoints(records.items, metric);
+  drawChart(points, movingAverage7(points), metric);
+  if (!(data.points || []).length && !points.length) {
+    qs("chart").hidden = true;
+    qs("chart-empty").hidden = false;
+  }
 }
 
 async function loadList(append) {
@@ -247,7 +438,12 @@ async function loadList(append) {
     return;
   }
   const items = data.items || [];
-  if (!append) renderLatest(items);
+  if (!append) {
+    renderLatest(items);
+    state.listItems = items.slice();
+  } else {
+    state.listItems.push.apply(state.listItems, items);
+  }
   if (!append && items.length === 0) {
     qs("measure-list").innerHTML = "";
     showListState("empty");
@@ -263,6 +459,23 @@ async function loadList(append) {
 
 async function reloadAll() {
   await Promise.all([loadList(false), loadChart()]);
+}
+
+function downloadJson() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    memberId: state.memberId,
+    items: state.chartItems.length ? state.chartItems : state.listItems,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "olcumler.json";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 async function boot() {
@@ -304,6 +517,7 @@ async function boot() {
       state.memberId = select.value;
       state.canWrite = state.me.role === "ADMIN" || state.memberId === state.me.id;
       qs("write-box").hidden = !state.canWrite;
+      qs("new-measure").hidden = !state.canWrite;
       reloadAll();
     });
   } else {
@@ -317,7 +531,9 @@ async function boot() {
     state.canWrite = false;
   }
   qs("write-box").hidden = !state.canWrite;
+  qs("new-measure").hidden = !state.canWrite;
   qs("recordedAt").value = localInputValue();
+  applyDefaultRange();
   if (!state.memberId && state.me.role !== "MEMBER") {
     showListState("empty");
     qs("list-empty").textContent = "Görüntülenecek üye yok.";
@@ -373,6 +589,12 @@ qs("cancel-edit").addEventListener("click", () => {
 
 qs("list-retry").addEventListener("click", () => reloadAll());
 qs("load-more").addEventListener("click", () => loadList(true));
+qs("download-json").addEventListener("click", downloadJson);
+qs("new-measure").addEventListener("click", () => {
+  qs("write-box").hidden = false;
+  qs("write-box").scrollIntoView({ block: "start" });
+  qs("weightKg").focus();
+});
 
 qs("delete-dialog").addEventListener("close", async () => {
   const dialog = qs("delete-dialog");

@@ -83,6 +83,18 @@ export async function handleWorkouts(
     return true;
   }
 
+  if (req.method === "POST" && path === "/workouts/members") {
+    const actor = await requireActor(req, res, ctx.auth);
+    if (!actor) {
+      return true;
+    }
+    applyResult(
+      res,
+      await ctx.workouts.createMember(actor, await readJson(req)),
+    );
+    return true;
+  }
+
   if (req.method === "GET" && path === "/exercises") {
     const actor = await requireActor(req, res, ctx.auth);
     if (!actor) {

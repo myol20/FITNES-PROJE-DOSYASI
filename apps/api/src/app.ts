@@ -94,7 +94,7 @@ export async function createApp(options?: {
     secret: env.DATA_ENCRYPTION_KEY,
   });
   const measurements = new MeasurementService(db, crypto);
-  const workouts = new WorkoutService(db, undefined, crypto);
+  const workouts = new WorkoutService(db, undefined, crypto, argon);
   const insights = new InsightService(db, undefined, undefined, crypto);
   const nutrition = new NutritionService(db, crypto);
   const social = new SocialService(db, options?.mediaDir ?? ".social-media");
@@ -152,6 +152,8 @@ export async function createApp(options?: {
         secureCookies: env.NODE_ENV === "production",
         enableHsts: env.NODE_ENV === "production",
         trustProxy: env.TRUST_PROXY,
+        nodeEnv: env.NODE_ENV,
+        port: env.PORT,
       });
       if (handled) {
         return;

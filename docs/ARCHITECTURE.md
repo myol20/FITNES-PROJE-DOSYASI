@@ -9,6 +9,7 @@
 | Exercises | hareket kataloğu | herkes okur; admin yazar |
 | Plans | antrenman planı | üye kendi planını okur; antrenör atanan üyeye yazar |
 | Sessions | seans ve set | yalnızca sahip üye yazar |
+| Coach members | atanan üye listesi ve antrenörün üye eklemesi | koç kendi üyelerini görür; eklenen üye kendisine atanır |
 | Measurements | vücut ölçümü | sahip yazar; atanan antrenör okur |
 | Insights | kural tabanlı analiz ve öneri | üye kendi özetini okur; antrenör atanan üyeyi okur |
 | Nutrition | günlük beslenme kaydı, hedef, toplam | üye kendi kaydını yazar; atanan antrenör okur |

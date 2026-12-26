@@ -14,7 +14,7 @@ Mobil öncelikli. Kritik akış en fazla 3 adım. Sağlık verisi varsayılan ol
 | Beslenme kaydı     | kendi kaydı yaz/oku  | atanan üyenin kaydını oku  | tümü    |
 | Sosyal paylaşım    | kendi gönderisi; rıza ile paylaşır | atanan üyenin coach paylaşımını okur | moderasyon |
 | AI koç             | kendi bağlamıyla sorar | atanan üye bağlamıyla sorar | üye seçerek sorar |
-| Kullanıcı yönetimi | yok                  | yok                        | yaz     |
+| Kullanıcı yönetimi | yok                  | yalnızca üye ekler, kendine atar | yaz     |
 | Audit log          | yok                  | yok                        | oku     |
 | Geri bildirim      | kendi kaydı yaz/oku  | kendi kaydı yaz/oku        | tümünü önceliklendir |
 | Bakım paneli       | yok                  | yok                        | oku/yaz |
@@ -33,9 +33,10 @@ Kural: her istekte kimlik → rol → kaynak sahipliği. Gizli URL yetki sayılm
 
 ### Antrenör
 
-1. Atanan üyeyi seç.
-2. Planı düzenle veya yeni plan yaz.
-3. Kaydet; üye bir sonraki açılışta görür.
+1. Girişten sonra antrenör paneli açılır.
+2. Yeni üye ekle veya mevcut üyeyi seç; antrenmanda olanlar ayrı listelenir.
+3. Planı düzenle veya yeni plan yaz.
+4. Kaydet; üye bir sonraki açılışta görür.
 
 ### Admin
 
@@ -58,7 +59,7 @@ Kural: her istekte kimlik → rol → kaynak sahipliği. Gizli URL yetki sayılm
 /akis             paylaşım akışı, gizlilik, rozet
 /bildirimler      beğeni, yorum, rozet, moderasyon
 /profil           hesap, tema, çıkış
-/antrenor         atanan üyeler (antrenör)
+/antrenor         antrenör paneli: üye ekle, mevcut üyeler, antrenmanda olanlar
 /antrenor/uye/:id üye planı
 /yonetim          kullanıcılar (admin)
 /yonetim/audit    işlem kaydı

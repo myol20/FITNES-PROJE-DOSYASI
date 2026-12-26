@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { sessionIdSchema } from "../../../../packages/shared/src/auth.ts";
 import { rememberAcceptEncoding, writeCompressed } from "../compress.ts";
+import { isAllowedCorsOrigin } from "../cors-origin.ts";
 import { getHealth, getReady } from "../health.ts";
 import { logError } from "../log.ts";
 import {
@@ -46,6 +47,8 @@ export type HttpContext = {
   secureCookies: boolean;
   enableHsts: boolean;
   trustProxy: boolean;
+  nodeEnv: string;
+  port: number;
 };
 
 function clientIp(req: IncomingMessage, trustProxy: boolean): string {
@@ -84,6 +87,7 @@ function applySecurityHeaders(
   res: ServerResponse,
   allowedOrigins: string[],
   enableHsts: boolean,
+  cors: { nodeEnv: string; port: number },
 ): boolean {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
@@ -96,7 +100,7 @@ function applySecurityHeaders(
   );
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; frame-ancestors 'none'",
   );
   if (enableHsts) {
     res.setHeader(
@@ -105,7 +109,7 @@ function applySecurityHeaders(
     );
   }
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
+  if (origin && isAllowedCorsOrigin(origin, allowedOrigins, cors)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
@@ -224,7 +228,12 @@ export async function handleApi(
     return false;
   }
   rememberAcceptEncoding(req, res);
-  if (applySecurityHeaders(req, res, ctx.allowedOrigins, ctx.enableHsts)) {
+  if (
+    applySecurityHeaders(req, res, ctx.allowedOrigins, ctx.enableHsts, {
+      nodeEnv: ctx.nodeEnv,
+      port: ctx.port,
+    })
+  ) {
     res.writeHead(204);
     res.end();
     return true;

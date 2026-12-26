@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  coachCreateMemberSchema,
   exerciseCreateSchema,
   exerciseIdSchema,
   exerciseListQuerySchema,
@@ -14,6 +15,12 @@ import {
   sessionStartSchema,
 } from "../../../../packages/shared/src/workout.ts";
 import type { AuthResult } from "../auth/service.ts";
+import {
+  hashPassword,
+  PROD_ARGON,
+  TEST_ARGON,
+  type ArgonParams,
+} from "../auth/password.ts";
 import { RateLimiter } from "../auth/rate-limit.ts";
 import {
   canAccessMember,
@@ -126,7 +133,11 @@ type SetRow = {
   reps: number;
 };
 
-type MemberRow = { id: string; displayName: string | null };
+type MemberRow = {
+  id: string;
+  displayName: string | null;
+  activeSessionId: string | null;
+};
 
 function deny(status: number, error: string): AuthResult<never> {
   return { ok: false, status, error };
@@ -137,9 +148,15 @@ export class WorkoutService {
   private readonly cache: ExerciseCatalogCache;
   private readonly limiter: RateLimiter;
   private readonly crypto: FieldCrypto;
+  private readonly argon: ArgonParams;
   private activityHook: ((userId: string) => Promise<void>) | null = null;
 
-  constructor(db: Db, cache?: ExerciseCatalogCache, crypto?: FieldCrypto) {
+  constructor(
+    db: Db,
+    cache?: ExerciseCatalogCache,
+    crypto?: FieldCrypto,
+    argon?: ArgonParams,
+  ) {
     this.db = db;
     this.cache = cache ?? new ExerciseCatalogCache();
     this.crypto =
@@ -148,6 +165,8 @@ export class WorkoutService {
         nodeEnv: process.env.NODE_ENV ?? "development",
         secret: process.env.DATA_ENCRYPTION_KEY,
       });
+    this.argon =
+      argon ?? (process.env.NODE_ENV === "test" ? TEST_ARGON : PROD_ARGON);
     this.limiter = new RateLimiter();
   }
 
@@ -177,7 +196,14 @@ export class WorkoutService {
     }
     if (actor.role === "COACH") {
       const items = await this.db.query<MemberRow>(
-        `SELECT u."id", u."displayName"
+        `SELECT u."id", u."displayName",
+                (
+                  SELECT s."id"
+                  FROM "WorkoutSession" s
+                  WHERE s."memberId" = u."id" AND s."finishedAt" IS NULL
+                  ORDER BY s."startedAt" DESC
+                  LIMIT 1
+                ) AS "activeSessionId"
          FROM "CoachAssignment" a
          JOIN "User" u ON u."id" = a."memberId"
          WHERE a."coachId" = $1 AND u."deletedAt" IS NULL
@@ -188,13 +214,76 @@ export class WorkoutService {
       return { ok: true, status: 200, body: { items } };
     }
     const items = await this.db.query<MemberRow>(
-      `SELECT "id", "displayName"
-       FROM "User"
-       WHERE "role" = 'MEMBER' AND "deletedAt" IS NULL
-       ORDER BY "createdAt" DESC, "id" DESC
+      `SELECT u."id", u."displayName",
+              (
+                SELECT s."id"
+                FROM "WorkoutSession" s
+                WHERE s."memberId" = u."id" AND s."finishedAt" IS NULL
+                ORDER BY s."startedAt" DESC
+                LIMIT 1
+              ) AS "activeSessionId"
+       FROM "User" u
+       WHERE u."role" = 'MEMBER' AND u."deletedAt" IS NULL
+       ORDER BY u."createdAt" DESC, u."id" DESC
        LIMIT 50`,
     );
     return { ok: true, status: 200, body: { items } };
+  }
+
+  async createMember(
+    actor: Actor,
+    input: unknown,
+  ): Promise<AuthResult<MemberRow>> {
+    if (actor.role !== "COACH" && actor.role !== "ADMIN") {
+      return deny(403, "Bu işlem için yetkin yok.");
+    }
+    if (!this.limiter.hit(`coach-member:${actor.id}`, 10, 60 * 60 * 1000)) {
+      return deny(429, "Çok fazla üye eklendi. Bir süre sonra tekrar dene.");
+    }
+    const parsed = coachCreateMemberSchema.safeParse(input);
+    if (!parsed.success) {
+      return deny(
+        400,
+        parsed.error.issues[0]?.message ?? "Üye bilgileri geçersiz.",
+      );
+    }
+    const existing = await this.db.query<{ id: string }>(
+      `SELECT "id" FROM "User" WHERE "email" = $1 AND "deletedAt" IS NULL LIMIT 1`,
+      [parsed.data.email],
+    );
+    if (existing[0]) {
+      return deny(409, "Bu e-posta zaten kayıtlı.");
+    }
+    const id = randomUUID();
+    const passwordHash = await hashPassword(parsed.data.password, this.argon);
+    await this.db.query(
+      `INSERT INTO "User"
+        ("id", "email", "passwordHash", "displayName", "role", "emailVerifiedAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, 'MEMBER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+      [id, parsed.data.email, passwordHash, parsed.data.displayName ?? null],
+    );
+    if (actor.role === "COACH") {
+      await this.db.query(
+        `INSERT INTO "CoachAssignment" ("id", "coachId", "memberId")
+         VALUES ($1, $2, $3)`,
+        [randomUUID(), actor.id, id],
+      );
+    }
+    await this.db.query(
+      `INSERT INTO "AuditLog" ("id", "actorId", "action", "entity", "entityId")
+       VALUES ($1, $2, $3, $4, $5)`,
+      [randomUUID(), actor.id, "user.create", "User", id],
+    );
+    logInfo("coach_member_create");
+    return {
+      ok: true,
+      status: 201,
+      body: {
+        id,
+        displayName: parsed.data.displayName ?? null,
+        activeSessionId: null,
+      },
+    };
   }
 
   async listExercises(
@@ -967,9 +1056,16 @@ export class WorkoutService {
 
   private async findActiveUser(id: string): Promise<MemberRow | null> {
     const rows = await this.db.query<MemberRow>(
-      `SELECT "id", "displayName"
-       FROM "User"
-       WHERE "id" = $1 AND "deletedAt" IS NULL
+      `SELECT u."id", u."displayName",
+              (
+                SELECT s."id"
+                FROM "WorkoutSession" s
+                WHERE s."memberId" = u."id" AND s."finishedAt" IS NULL
+                ORDER BY s."startedAt" DESC
+                LIMIT 1
+              ) AS "activeSessionId"
+       FROM "User" u
+       WHERE u."id" = $1 AND u."deletedAt" IS NULL
        LIMIT 1`,
       [id],
     );

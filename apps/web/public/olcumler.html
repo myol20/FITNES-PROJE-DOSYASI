@@ -5,13 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ölçüm · Fitnes</title>
     <link rel="stylesheet" href="/tokens.css" />
+      <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#07111c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Fitnes" />
+    <script src="/pwa.js" defer></script>
   </head>
-  <body>
+  <body data-page="measurements">
     <main>
       <div id="session-banner" class="banner" hidden></div>
       <div id="offline-banner" class="banner" hidden>Bağlantı yok. Kayıtlar yenilenemedi.</div>
       <p class="muted">Fitnes</p>
-      <h1>Ölçümler</h1>
+      <h1>Ölçüm & Grafikler</h1>
       <nav class="nav-links" aria-label="Ana">
         <a href="/bugun">Bugün</a>
         <a href="/plan">Plan</a>
@@ -51,12 +57,38 @@
         <button class="primary" type="submit">Filtrele</button>
       </form>
 
-      <section class="card" aria-labelledby="chart-title">
-        <h2 id="chart-title">Tarihçe</h2>
-        <div id="chart-loading" class="skeleton" hidden></div>
-        <p id="chart-empty" class="muted" hidden>Bu aralıkta grafik için kayıt yok.</p>
-        <svg id="chart" viewBox="0 0 320 160" role="img" aria-label="Ölçüm grafiği" hidden></svg>
-      </section>
+      <div class="measure-layout">
+        <section class="card measure-chart-card" aria-labelledby="chart-title">
+          <div class="measure-card-head">
+            <div>
+              <h2 id="chart-title">Kilo Trendi ve 7 Günlük Hareketli Ortalama</h2>
+              <p class="muted">Son 12 hafta · gerçek ölçümler ve 7 günlük ortalama</p>
+            </div>
+            <div class="measure-card-actions">
+              <button id="download-json" class="ghost" type="button">Veri İndir (JSON)</button>
+              <button id="new-measure" class="primary measure-new" type="button">+ Yeni Ölçüm Gir</button>
+            </div>
+          </div>
+          <div id="chart-loading" class="skeleton" hidden></div>
+          <p id="chart-empty" class="muted" hidden>Bu aralıkta grafik için kayıt yok.</p>
+          <svg id="chart" viewBox="0 0 640 260" role="img" aria-label="Ölçüm grafiği" hidden></svg>
+          <p class="measure-legend muted">
+            <span class="legend-actual">Gerçek ölçümler</span>
+            <span class="legend-average">7 günlük ortalama</span>
+          </p>
+          <p id="ma-note" class="muted" hidden></p>
+        </section>
+
+        <section class="card measure-records-card" aria-labelledby="records-title">
+          <h2 id="records-title">Son Ölçüm Kayıtları</h2>
+          <div id="list-loading" class="skeleton" hidden></div>
+          <p id="list-empty" class="muted" hidden>Henüz ölçüm yok. İlk kilonu kaydet.</p>
+          <p id="list-error" class="error" hidden></p>
+          <button id="list-retry" class="ghost" type="button" hidden>Tekrar dene</button>
+          <ul id="measure-list" class="session-list measure-records" hidden></ul>
+          <button id="load-more" class="ghost" type="button" hidden>Daha fazla</button>
+        </section>
+      </div>
 
       <section id="write-box" class="card" aria-labelledby="form-title">
         <h2 id="form-title">Ölçüm ekle</h2>
@@ -74,13 +106,6 @@
           <button id="cancel-edit" class="ghost" type="button" hidden>Vazgeç</button>
         </form>
       </section>
-
-      <div id="list-loading" class="skeleton" hidden></div>
-      <p id="list-empty" class="muted" hidden>Henüz ölçüm yok. İlk kilonu kaydet.</p>
-      <p id="list-error" class="error" hidden></p>
-      <button id="list-retry" class="ghost" type="button" hidden>Tekrar dene</button>
-      <ul id="measure-list" class="session-list" hidden></ul>
-      <button id="load-more" class="ghost" type="button" hidden>Daha fazla</button>
     </main>
     <dialog id="delete-dialog">
       <p>Bu ölçüm silinsin mi?</p>
@@ -89,6 +114,7 @@
         <button class="danger" value="ok">Sil</button>
       </form>
     </dialog>
+    <script src="/shell.js"></script>
     <script src="/auth.js"></script>
     <script src="/measurements.js"></script>
   </body>

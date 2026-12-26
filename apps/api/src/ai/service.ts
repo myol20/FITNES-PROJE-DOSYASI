@@ -207,7 +207,9 @@ export class AiService {
            FROM "AiMessage"
            WHERE "userId" = $1 AND "memberId" = $2
              AND ("createdAt", "id") < ($3::timestamp, $4)
-           ORDER BY "createdAt" DESC, "id" DESC
+           ORDER BY "createdAt" DESC,
+             CASE WHEN "role" = 'assistant' THEN 0 ELSE 1 END,
+             "id" DESC
            LIMIT $5`,
           [actor.id, memberId.id, cursor.createdAt, cursor.id, limit + 1],
         )
@@ -215,7 +217,9 @@ export class AiService {
           `SELECT "id", "role", "content", "topic", "fallback", "createdAt"
            FROM "AiMessage"
            WHERE "userId" = $1 AND "memberId" = $2
-           ORDER BY "createdAt" DESC, "id" DESC
+           ORDER BY "createdAt" DESC,
+             CASE WHEN "role" = 'assistant' THEN 0 ELSE 1 END,
+             "id" DESC
            LIMIT $3`,
           [actor.id, memberId.id, limit + 1],
         );
@@ -465,13 +469,13 @@ export class AiService {
     fallback: boolean,
   ): Promise<void> {
     await this.db.query(
-      `INSERT INTO "AiMessage" ("id", "userId", "memberId", "role", "content", "topic", "fallback")
-       VALUES ($1, $2, $3, 'user', $4, NULL, false)`,
+      `INSERT INTO "AiMessage" ("id", "userId", "memberId", "role", "content", "topic", "fallback", "createdAt")
+       VALUES ($1, $2, $3, 'user', $4, NULL, false, CURRENT_TIMESTAMP)`,
       [randomUUID(), userId, memberId, this.crypto.encryptText(question)],
     );
     await this.db.query(
-      `INSERT INTO "AiMessage" ("id", "userId", "memberId", "role", "content", "topic", "fallback")
-       VALUES ($1, $2, $3, 'assistant', $4, $5, $6)`,
+      `INSERT INTO "AiMessage" ("id", "userId", "memberId", "role", "content", "topic", "fallback", "createdAt")
+       VALUES ($1, $2, $3, 'assistant', $4, $5, $6, CURRENT_TIMESTAMP + INTERVAL '1 millisecond')`,
       [
         randomUUID(),
         userId,

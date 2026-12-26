@@ -15,6 +15,7 @@ Tarih: 2026-12-20. Kural: authN → RBAC → kaynak sahipliği. Genel hata metni
 | `/admin/*` | zorunlu | yalnızca ADMIN; yazmalar audit |
 | `/measurements*` | zorunlu | üye kendi; koç atananı okur; yazma sahip/admin |
 | `/exercises` yazma | zorunlu | ADMIN |
+| `/workouts/members` | zorunlu | koç atananları listeler ve üye ekler; admin tüm üyeleri görür |
 | `/plans*` | zorunlu | üye okur; koç atanan üyeye yazar |
 | `/sessions*` | zorunlu | üye kendi seansı; koç okur |
 | `/insights*` | zorunlu | üye kendi; koç atananı okur |

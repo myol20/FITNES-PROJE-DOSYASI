@@ -51,6 +51,7 @@ export {
   type MeasurementUpdateInput,
 } from "./measurement.ts";
 export {
+  coachCreateMemberSchema,
   equipmentTypes,
   exerciseCreateSchema,
   exerciseIdSchema,
@@ -67,6 +68,7 @@ export {
   sessionSetSchema,
   sessionStartSchema,
   workoutMemberIdSchema,
+  type CoachCreateMemberInput,
   type ExerciseCreateInput,
   type ExerciseListQuery,
   type ExerciseUpdateInput,

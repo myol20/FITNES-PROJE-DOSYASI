@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { networkInterfaces } from "node:os";
 import { parseEnv } from "../../../packages/shared/src/env.ts";
 import { createApp } from "./app.ts";
 import { loadEnvFile } from "./load-env.ts";
@@ -55,9 +56,26 @@ if (env.NODE_ENV === "production") {
   }
 }
 
-const host =
-  env.HOST ?? (env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
+const host = env.HOST ?? "0.0.0.0";
+
+function lanUrls(port: number): string[] {
+  const urls: string[] = [];
+  for (const addrs of Object.values(networkInterfaces())) {
+    for (const addr of addrs ?? []) {
+      if (addr.family !== "IPv4" || addr.internal) {
+        continue;
+      }
+      urls.push(`http://${addr.address}:${port}/giris`);
+    }
+  }
+  return urls;
+}
 
 app.server.listen(env.PORT, host, () => {
-  logInfo("server_listen", { port: String(env.PORT), host });
+  logInfo("server_listen", {
+    port: String(env.PORT),
+    host,
+    local: `http://127.0.0.1:${env.PORT}/giris`,
+    lan: lanUrls(env.PORT).join(" "),
+  });
 });

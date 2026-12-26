@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  coachCreateMemberSchema,
   exerciseCreateSchema,
   planCreateSchema,
   sessionSetSchema,
@@ -60,6 +61,13 @@ describe("antrenman şemaları", () => {
         name: "X",
         muscleGroup: "chest",
         equipment: "barbell",
+      }).success,
+      false,
+    );
+    assert.equal(
+      coachCreateMemberSchema.safeParse({
+        email: "yeni@example.test",
+        password: "kisa1",
       }).success,
       false,
     );

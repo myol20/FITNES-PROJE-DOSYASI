@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { registerSchema } from "./auth.ts";
 import { idSchema } from "./id.ts";
 
 export const exerciseIdSchema = idSchema;
@@ -107,6 +108,8 @@ export const sessionListQuerySchema = z.object({
   cursor: z.string().trim().min(1).max(200).optional(),
 });
 
+export const coachCreateMemberSchema = registerSchema;
+
 export type ExerciseCreateInput = z.infer<typeof exerciseCreateSchema>;
 export type ExerciseUpdateInput = z.infer<typeof exerciseUpdateSchema>;
 export type ExerciseListQuery = z.infer<typeof exerciseListQuerySchema>;
@@ -115,3 +118,4 @@ export type PlanUpdateInput = z.infer<typeof planUpdateSchema>;
 export type SessionStartInput = z.infer<typeof sessionStartSchema>;
 export type SessionSetInput = z.infer<typeof sessionSetSchema>;
 export type SessionListQuery = z.infer<typeof sessionListQuerySchema>;
+export type CoachCreateMemberInput = z.infer<typeof coachCreateMemberSchema>;

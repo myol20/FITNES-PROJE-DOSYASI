@@ -483,6 +483,62 @@ async function loadHistory(memberId, more) {
   qs("load-more").hidden = !historyCursor;
 }
 
+function renderCoachMember(item, training) {
+  const li = document.createElement("li");
+  li.className = "card coach-member";
+  const title = document.createElement("h3");
+  title.textContent = item.displayName || "Üye";
+  const meta = document.createElement("p");
+  meta.className = "muted";
+  meta.textContent = training ? "Seans sürüyor" : "Planı aç";
+  const actions = document.createElement("p");
+  actions.className = "coach-member-actions";
+  const plan = document.createElement("a");
+  plan.href = "/antrenor/uye/" + item.id;
+  plan.textContent = "Plan";
+  actions.appendChild(plan);
+  if (item.activeSessionId) {
+    const session = document.createElement("a");
+    session.href = "/seans/" + item.activeSessionId;
+    session.textContent = "Seansı aç";
+    actions.appendChild(session);
+  }
+  li.appendChild(title);
+  li.appendChild(meta);
+  li.appendChild(actions);
+  return li;
+}
+
+async function loadCoachHome() {
+  const { response, data } = await workoutApi("/workouts/members");
+  const list = qs("member-list");
+  const trainingList = qs("training-list");
+  list.replaceChildren();
+  trainingList.replaceChildren();
+  if (!response.ok) {
+    showError("coach-error", data.error || "Üyeler yüklenemedi.");
+    return;
+  }
+  qs("coach-error").hidden = true;
+  const items = data.items || [];
+  const training = items.filter((item) => item.activeSessionId);
+  qs("training-empty").hidden = training.length > 0;
+  trainingList.hidden = training.length === 0;
+  for (const item of training) {
+    trainingList.appendChild(renderCoachMember(item, true));
+  }
+  if (!items.length) {
+    qs("coach-empty").hidden = false;
+    list.hidden = true;
+    return;
+  }
+  qs("coach-empty").hidden = true;
+  list.hidden = false;
+  for (const item of items) {
+    list.appendChild(renderCoachMember(item, Boolean(item.activeSessionId)));
+  }
+}
+
 async function bootCoach() {
   if (!(await requirePage())) return;
   const me = await loadMe();
@@ -490,26 +546,41 @@ async function bootCoach() {
     location.href = "/bugun";
     return;
   }
-  const { response, data } = await workoutApi("/workouts/members");
-  const list = qs("member-list");
-  list.replaceChildren();
-  if (!response.ok) {
-    showError("coach-error", data.error || "Üyeler yüklenemedi.");
-    return;
+  const hello = qs("coach-hello");
+  if (hello) {
+    hello.textContent = (me.displayName || "Antrenör") + " olarak giriş yaptın.";
   }
-  if (!(data.items || []).length) {
-    qs("coach-empty").hidden = false;
-    return;
+  const form = qs("create-member");
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector("button[type=submit]");
+      if (button) button.disabled = true;
+      qs("create-error").hidden = true;
+      qs("create-success").hidden = true;
+      const payload = {
+        email: qs("new-member-email").value,
+        password: qs("new-member-password").value,
+      };
+      const name = qs("new-member-name").value.trim();
+      if (name) payload.displayName = name;
+      const created = await workoutApi("/workouts/members", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (button) button.disabled = false;
+      if (!created.response.ok) {
+        showError("create-error", created.data.error || "Üye eklenemedi.");
+        return;
+      }
+      form.reset();
+      qs("create-success").hidden = false;
+      qs("create-success").textContent =
+        (created.data.displayName || "Üye") + " eklendi. Geçici parola ile giriş yapabilir.";
+      await loadCoachHome();
+    });
   }
-  qs("coach-empty").hidden = true;
-  for (const item of data.items) {
-    const li = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = "/antrenor/uye/" + item.id;
-    link.textContent = item.displayName || item.id;
-    li.appendChild(link);
-    list.appendChild(li);
-  }
+  await loadCoachHome();
 }
 
 async function bootCoachMember() {

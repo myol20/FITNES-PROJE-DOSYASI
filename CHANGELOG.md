@@ -2,6 +2,9 @@
 
 ## [Yayınlanmamış]
 
+- Antrenör girişi `/antrenor` paneline düşer: yeni üye ekleme, mevcut üyeler ve antrenmanda olanlar.
+- Mock koç, soruya ve güvenli bağlama göre farklı yanıt üretir.
+
 ## [0.14.0] - 2026-12-20
 
 - faz-14: sağlık/olay izleme, geri bildirim kuyruğu, yedek doğrulama kaydı, performans karşılaştırması, maliyet/erişim özeti, saklama işi, sürüm ve DR belgeleri.

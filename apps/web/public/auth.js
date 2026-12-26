@@ -138,7 +138,8 @@ if (loginForm) {
       return;
     }
     rememberSession(data);
-    location.href = "/bugun";
+    const role = data.user && data.user.role;
+    location.href = role === "COACH" ? "/antrenor" : "/bugun";
   });
 }
 

@@ -5,14 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Antrenör · Fitnes</title>
     <link rel="stylesheet" href="/tokens.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#1f6b4a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Fitnes" />
+    <script src="/pwa.js" defer></script>
   </head>
   <body data-page="coach">
     <main>
-      <h1>Atanan üyeler</h1>
-      <p id="coach-empty" class="muted" hidden>Atanan üye yok. Yönetici atama yapınca burada görünür.</p>
-      <p id="coach-error" class="error" hidden></p>
-      <ul id="member-list" class="session-list"></ul>
-      <p><a href="/profil">Profil</a></p>
+      <div id="offline-banner" class="banner" hidden>Bağlantı yok. Liste yenilenemedi.</div>
+      <p class="muted">Fitnes · Antrenör</p>
+      <h1>Antrenör paneli</h1>
+      <p id="coach-hello" class="muted"></p>
+      <section class="card" aria-labelledby="create-member-title">
+        <h2 id="create-member-title">Yeni üye ekle</h2>
+        <form id="create-member" class="stack">
+          <label for="new-member-name">Ad</label>
+          <input id="new-member-name" type="text" maxlength="80" autocomplete="nickname" />
+          <label for="new-member-email">E-posta</label>
+          <input id="new-member-email" type="email" required maxlength="254" autocomplete="off" />
+          <label for="new-member-password">Geçici parola</label>
+          <input
+            id="new-member-password"
+            type="password"
+            required
+            minlength="12"
+            maxlength="128"
+            autocomplete="new-password"
+          />
+          <p class="muted">En az 12 karakter, bir harf ve bir rakam.</p>
+          <p id="create-error" class="error" hidden></p>
+          <p id="create-success" class="muted" hidden></p>
+          <button class="primary" type="submit">Üyeyi kaydet</button>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="training-title">
+        <h2 id="training-title">Antrenmanda olanlar</h2>
+        <p id="training-empty" class="muted" hidden>Şu an antrenmanda üye yok.</p>
+        <ul id="training-list" class="coach-members" hidden></ul>
+      </section>
+      <section class="card" aria-labelledby="members-title">
+        <h2 id="members-title">Mevcut üyelerim</h2>
+        <p id="coach-empty" class="muted" hidden>Henüz üyen yok. Yukarıdan yeni üye ekle.</p>
+        <p id="coach-error" class="error" hidden></p>
+        <ul id="member-list" class="coach-members" hidden></ul>
+      </section>
+      <nav class="bottom-nav" aria-label="Ana">
+        <a href="/antrenor">Üyeler</a>
+        <a href="/bugun">Bugün</a>
+        <a href="/profil">Profil</a>
+      </nav>
     </main>
     <script src="/auth.js"></script>
     <script src="/workouts.js"></script>

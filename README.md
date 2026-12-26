@@ -18,7 +18,7 @@ Tek komut:
 npm install && npm run check
 ```
 
-Geliştirme sunucusu: `npm run dev` → `http://localhost:3000/giris`. Yerel veri `.data/pglite-dev` altında kalır. Gerçek posta için proje kökünde `.env` oluşturup `.env.example` içindeki `SMTP_*` alanlarını doldur (Gmail’de [uygulama parolası](https://myaccount.google.com/apppasswords)). SMTP yoksa yerel kayıt hemen doğrulanır; aksi halde bağlantı kayıt ekranında görünür ve `.mail-outbox/` dosyasına yazılır. Üye parolası: en az 12 karakter, bir harf ve bir rakam (ör. `GucluParola1`).
+Geliştirme sunucusu: `npm run dev` → tüm arayüzlerde `0.0.0.0:3000`. Bu makine: `http://localhost:3000/giris`. Aynı Wi-Fi’deki telefon: `http://<LAN-IP>:3000/giris` (ör. `http://192.168.1.9:3000/giris`). Yerel veri `.data/pglite-dev` altında kalır. Gerçek posta için proje kökünde `.env` oluşturup `.env.example` içindeki `SMTP_*` alanlarını doldur (Gmail’de [uygulama parolası](https://myaccount.google.com/apppasswords)). SMTP yoksa yerel kayıt hemen doğrulanır; aksi halde bağlantı kayıt ekranında görünür ve `.mail-outbox/` dosyasına yazılır. Üye parolası: en az 12 karakter, bir harf ve bir rakam (ör. `GucluParola1`).
 
 Demo giriş (yerel PGlite, `npm run dev` sonrası):
 

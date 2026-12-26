@@ -10,6 +10,8 @@ const TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
 };
 
 const ROUTES: Record<string, string> = {
@@ -65,7 +67,9 @@ export function serveStatic(
   try {
     const body = readFileSync(resolved);
     const cacheControl =
-      ext === ".html"
+      ext === ".html" ||
+      relative === "sw.js" ||
+      relative === "manifest.webmanifest"
         ? "no-cache"
         : "public, max-age=300, stale-while-revalidate=60";
     const headers: Record<string, string> = {
@@ -77,7 +81,7 @@ export function serveStatic(
       "Cross-Origin-Opener-Policy": "same-origin",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "Content-Security-Policy":
-        "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; frame-ancestors 'none'",
     };
     if (options?.enableHsts) {
       headers["Strict-Transport-Security"] =
